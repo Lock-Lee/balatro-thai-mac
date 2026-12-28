@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<title>คู่คอมโบโจ๊กเกอร์ Balatro</title>
+<meta name="description" content="ค้นหาคู่คอมโบโจ๊กเกอร์ Balatro ภาษาไทย เลือกโจ๊กเกอร์ 1 ใบจาก 150 ใบ แล้วดูว่าเข้ากับใบไหน เพราะอะไร ควรลงมือแบบไหน และทีม 5 ใบที่แรงสุด มีเครื่องคำนวณแต้มและชุดคอมโบให้ลองด้านล่าง พื้นเขียวเข้มแบบโต๊ะไพ่ Balatro joker synergy finder, score calculator.">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f3b36;--deep:#0a2a27;--up:#17504a;--ink:#f3f7f2;--dim:#a9c9c1;--red:#ff5a4f;--blue:#4aa8ff;--gold:#ffc94d;--card:#fbfaf5}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 'IBM Plex Sans Thai',system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(22px,3vw,44px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:auto}
+h1,h2,.num,.rank{font-family:'Chakra Petch','IBM Plex Sans Thai',sans-serif;font-weight:700;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,5vw,42px)}h2{font-size:24px;margin-bottom:12px}
+p{margin:6px 0;max-width:68ch}.dim{color:var(--dim);font-size:14px}
+button,select,input{font:inherit;color:inherit;min-height:44px;border-radius:8px;border:1px solid #2f736b;background:var(--up);padding:6px 12px}
+input[type=number]{width:92px}input[type=checkbox]{min-height:0;width:20px;height:20px;accent-color:var(--gold)}
+button{cursor:pointer}button:hover{border-color:var(--gold)}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.go{background:var(--gold);border-color:var(--gold);color:#2a1c00;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.score{background:var(--deep)}
+.big{line-height:1.35;font-size:clamp(38px,9vw,88px);overflow-wrap:anywhere}
+.eq{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-block:10px;font-size:22px}
+.eq span{padding:4px 16px;border-radius:8px;color:#fff}.c{background:#1769b8}.m{background:#c7332a}
+.bar{height:16px;border-radius:8px;background:#164a44;overflow:hidden;margin-top:12px}.bar i{display:block;height:100%;background:var(--gold);transition:width .3s}
+.cards{display:flex;flex-wrap:wrap;gap:8px;padding-top:16px}
+.pc{width:66px;height:94px;padding:6px;background:var(--card);color:#1b2524;border:3px solid transparent;border-radius:9px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;text-align:left;box-shadow:0 4px 0 #06201d}
+.pc .rank{font-size:23px}.pc small{font-size:13px;line-height:1.15}.pc.h{color:#cf2d2d}.pc.d{color:#c75a00}.pc.cl{color:#0d6b43}
+.pc.on{transform:translateY(-14px);border-color:var(--gold)}.pc.sel{outline:3px solid var(--blue);outline-offset:2px}
+.pick{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:4px;margin-top:8px}.pick button{padding:0}
+@media(max-width:600px){.pick{grid-template-columns:repeat(7,minmax(0,1fr))}}
+.s[aria-pressed=true]{background:var(--card);color:#1b2524}
+.edit{background:var(--deep);border-radius:10px;padding:12px;margin-top:14px}label{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:40px}@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.j{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-top:1px solid #2b665f}.j b,.r b{font-size:17px}
+.j>.row:last-child{grid-column:1/-1}.j .mv{flex-wrap:nowrap;align-self:start}.s{min-width:48px}.j .mv button{width:44px;padding:0}
+.r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:12px 0;border-top:1px solid #2b665f}.r .num{font-size:21px;text-align:right}.r p{grid-column:1}.r button{align-self:start}
+.lv{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}.lv label{justify-content:space-between;flex-wrap:nowrap}
+.pre{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:0 36px}
+.lib{max-height:340px;overflow:auto;margin-top:8px}.lib button{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid #2b665f;border-radius:0}
+#undo[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;max-height:212px;overflow:auto;padding:4px}.chips button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#2a1c00;font-weight:600}
+.jn{font-size:clamp(34px,6vw,60px);margin:0}
+.p{padding:14px 0;border-top:1px solid #2b665f;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px}.p button{align-self:center;grid-row:1/3;grid-column:2}.p b{font-size:19px}.p p{grid-column:1;margin:2px 0}.p.no b{color:#ff9d94}
+.t{background:var(--deep);border-radius:12px;padding:18px;margin-bottom:18px}.t h2{margin-bottom:4px}.t ol{margin:10px 0;padding-left:26px}.t li{padding:3px 0}.t .num{font-size:30px;line-height:1.35}.t .me{color:var(--gold);font-weight:600}
+.mini{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}.mini span{background:var(--card);color:#1b2524;border-radius:6px;padding:4px 8px;font-weight:600}.mini .h,.mini .d{color:#c22}.mini .hold{opacity:.6}
+.th{display:inline-flex;flex:none;width:52px;aspect-ratio:71/95;border-radius:6px;background:var(--card);color:#1b2524;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:700 14px/1.1 'Chakra Petch',sans-serif;border-top:7px solid #6b7f7b;overflow:hidden;text-align:center}
+.th i{font-style:normal;font-size:20px}.th.kc{border-color:#1769b8}.th.km{border-color:#c7332a}.th.kx{border-color:#e09a00}.th.kt{border-color:#7a49b8}.th.kb,.th.kr{border-color:#138a72}
+.th.art{border:0;background:var(--atlas) no-repeat;background-size:1000% auto;image-rendering:pixelated}
+.th.big1{width:clamp(96px,16vw,142px);font-size:26px}.th.big1 i{font-size:44px}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));max-height:330px}.chips button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 4px;font-size:13px;line-height:1.25}.chips .th{width:60px}
+.hd{display:flex;gap:20px;align-items:center}.p{grid-template-columns:auto minmax(0,1fr) auto}.p .th{grid-row:1/3;grid-column:1;width:60px}.p>div,.p p{grid-column:2}.p button{grid-column:3}
+.t .crew{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0;padding:0;list-style:none}.crew li{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:13px;line-height:1.25;text-align:center;padding:0}.crew .th{width:100%;max-width:84px}
+.art-box{margin-top:16px}.pickf{min-height:48px;padding:8px 18px;border-radius:8px;cursor:pointer}#lf{position:absolute;width:1px;height:1px;min-height:0;padding:0;opacity:0;overflow:hidden}#lf:focus-visible+span{outline:3px solid var(--gold);outline-offset:4px}#am:not(:empty){font-size:18px;font-weight:600;color:var(--gold)}body.drop::after{content:"วางไฟล์ Balatro.love ที่นี่";position:fixed;inset:0;background:#0a2a27e6;border:4px dashed var(--gold);display:grid;place-items:center;font-size:28px;z-index:9}.art-box summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--gold)}.lib button{display:flex;gap:12px;align-items:center}.nmj{display:flex;gap:12px;align-items:center}
+@media(max-width:600px){.p{grid-template-columns:auto minmax(0,1fr)}.p button{grid-column:2;grid-row:auto;justify-self:start}.p .th{grid-row:1/4}}
+</style>
+</head>
+<body>
+<div class="band score" id="top"><div class="in">
+<h1>คู่คอมโบโจ๊กเกอร์</h1>
+<p class="dim">เลือกโจ๊กเกอร์ที่มี แล้วดูว่าเข้ากับใบไหน เพราะอะไร และควรลงมือแบบไหน</p>
+<input id="fq" type="search" aria-label="ค้นหาโจ๊กเกอร์" placeholder="ค้นหาชื่อโจ๊กเกอร์ เช่น Baron" style="width:100%;margin-top:12px">
+<div class="chips" id="fl"></div>
+<div class="art-box" id="ab"><div class="row"><label class="go pickf" for="lf">เลือกไฟล์ Balatro.love เพื่อใส่รูปจริง</label><input type="file" id="lf"><span id="dh">หรือลากไฟล์มาวางตรงไหนของหน้านี้ก็ได้</span><button id="noart" hidden>เลิกใช้รูปจากเกม</button></div><p id="am" aria-live="polite"></p>
+<details><summary>ยังไม่มีไฟล์ Balatro.love</summary><p>บน Mac ไฟล์นี้อยู่ข้างในตัวเกม ก๊อปออกมาไว้ใน Downloads ด้วยคำสั่งนี้ใน Terminal รูปจะถูกอ่านในเบราว์เซอร์นี้เท่านั้น ไม่มีการส่งออกไปไหน</p>
+<pre><code id="cmd">cp ~/Library/"Application Support"/Steam/steamapps/common/Balatro/Balatro.app/Contents/Resources/*.love ~/Downloads/</code></pre><button id="cpy">คัดลอกคำสั่ง</button></details></div>
+</div></div>
+<div class="band" id="res"><div class="in">
+<div class="hd"><span id="ri"></span><div><h2 class="jn" id="rn"></h2><p id="rd"></p></div></div>
+<div class="two" style="margin-top:22px"><section><h2>คู่ที่เข้ากันที่สุด</h2><div id="rp"></div></section><section><div id="rt"></div></section></div>
+</div></div>
+<div class="band score" id="calc"><div class="in">
+<h2>เครื่องคำนวณแต้ม</h2>
+<p class="dim" id="lead"></p>
+<div class="num big" id="tot" aria-live="polite"></div>
+<div class="eq num"><span class="c" id="ch"></span>×<span class="m" id="mu"></span><div id="ty"></div></div>
+<div class="bar"><i id="pb"></i></div><p id="gap"></p>
+<div class="cards" id="hand"></div>
+<p class="dim">ใบที่ยกขึ้นคือใบที่ควรลง เรียงลำดับลงจากซ้ายไปขวา: <b id="ord"></b> แตะไพ่เพื่อแก้หรือลบ</p>
+<div class="edit" id="ed" hidden></div>
+<div class="row" style="margin-top:14px"><div class="row" id="suits"></div><button id="clr">ล้างมือ</button><button id="undo" hidden>เลิกทำ</button></div>
+<div class="pick" id="pick"></div>
+</div></div>
+<div class="band"><div class="in two">
+<section><h2>โจ๊กเกอร์ที่มี</h2>
+<div class="row"><button class="go" id="sort">จัดลำดับให้ได้แต้มสูงสุด</button><label>ช่อง <input type="number" id="slots" min="1" max="12"></label></div>
+<p class="dim" id="msg" aria-live="polite"></p>
+<div id="jk"></div>
+<label for="q" style="margin-top:14px">เพิ่มโจ๊กเกอร์</label><input id="q" type="search" placeholder="พิมพ์ชื่ออังกฤษหรือความสามารถ" style="width:100%"><div class="lib" id="lib"></div>
+</section>
+<section><h2>ควรหาตัวไหนต่อ</h2>
+<p class="dim" id="advn"></p><label><input type="checkbox" id="leg"> รวมโจ๊กเกอร์ระดับตำนาน</label>
+<div id="adv"></div>
+</section>
+</div></div>
+<div class="band score"><div class="in"><h2>เลเวลมือและสถานะรอบ</h2>
+<div class="row" id="st" style="margin-bottom:16px"></div><div class="lv" id="lv"></div></div></div>
+<div class="band"><div class="in"><h2>ชุดคอมโบให้ลอง</h2><p class="dim">กดแล้วโหลดเข้าเครื่องคำนวณทันที แต้มคิดจากไพ่และเลเวลในชุดนั้น</p><div class="pre" id="pre"></div>
+<p class="dim" style="margin-top:24px">ไม่รวมผลของบอสบลายน์ ความสามารถแบบสุ่มคิดเป็นค่าเฉลี่ย โจ๊กเกอร์ที่ค่าโตตามการเล่นให้ใส่ค่าปัจจุบันเอง เครื่องมือนี้แฟนเกมทำ ไม่เกี่ยวข้องกับผู้สร้าง Balatro</p></div></div>
+<script>
+{
+const HANDS=[['high','High Card','ไพ่สูง',5,1,10,1],['pair','Pair','คู่',10,2,15,1],['two','Two Pair','สองคู่',20,2,20,1],['three','Three of a Kind','ตอง',30,3,20,2],['straight','Straight','เรียง',30,4,30,3],['flush','Flush','สี',35,4,15,2],['full','Full House','ฟูลเฮาส์',40,4,25,2],['four','Four of a Kind','โฟร์การ์ด',60,7,30,3],['sf','Straight Flush','สเตรทฟลัช',100,8,40,4],['five','Five of a Kind','ไพ่ห้าใบเหมือน',120,12,35,3],['fh','Flush House','ฟลัชเฮาส์',140,14,40,4],['ff','Flush Five','ฟลัชไฟฟ์',160,16,50,3]];
+const HB=Object.fromEntries(HANDS.map(h=>[h[0],h]));
+const nom=r=>r===14?11:r>10?10:r;
+const J={};
+const add=(id,name,rar,desc,o={})=>J[id]={id,name,rar,desc,...o};
+const has=(id,name,k,kind,v,rar=1)=>add(id,name,rar,`${kind==='x'?'X':'+'}${v} ${kind==='c'?'Chips':'Mult'} ถ้ามือมี${{pair:'คู่',two:'สองคู่',three:'ตอง',four:'โฟร์',straight:'เรียง',flush:'สี'}[k]}`,{ind:c=>{if(c.has[k])op(c,kind,v)},k:kind});
+function op(c,k,v){if(k==='c')c.chips+=v;else if(k==='m')c.mult+=v;else c.mult*=v}
+// flat scaling jokers: value typed by the player
+const vr=(id,name,rar,kind,def,desc)=>add(id,name,rar,desc,{v:def,k:kind,ind:(c,v)=>op(c,kind,v)});
+// per scored card
+const pc=(id,name,rar,desc,kind,v,test)=>add(id,name,rar,desc,{k:kind,card:(c,x)=>{if(test(x,c))op(c,kind,v)}});
+const S=s=>(x,c)=>suit(x,s,c.r);
+function suit(x,s,r){if(x.e==='stone')return false;if(x.e==='wild'||x.s===s)return true;return r.smear&&('HD'.includes(x.s)===('HD'.includes(s)))}
+const face=(x,c)=>x.e!=='stone'&&(c.r.par||x.r>10&&x.r<14);
+const rk=(...a)=>x=>x.e!=='stone'&&a.includes(x.r);
+
+add('joker','Joker',1,'+4 Mult',{k:'m',ind:c=>op(c,'m',4)});
+pc('greedy','Greedy Joker',1,'♦ ที่ทำแต้มใบละ +3 Mult','m',3,S('D'));
+pc('lusty','Lusty Joker',1,'♥ ที่ทำแต้มใบละ +3 Mult','m',3,S('H'));
+pc('wrath','Wrathful Joker',1,'♠ ที่ทำแต้มใบละ +3 Mult','m',3,S('S'));
+pc('glut','Gluttonous Joker',1,'♣ ที่ทำแต้มใบละ +3 Mult','m',3,S('C'));
+has('jolly','Jolly Joker','pair','m',8);has('zany','Zany Joker','three','m',12);has('mad','Mad Joker','two','m',10);has('crazy','Crazy Joker','straight','m',12);has('droll','Droll Joker','flush','m',10);
+has('sly','Sly Joker','pair','c',50);has('wily','Wily Joker','three','c',100);has('clever','Clever Joker','two','c',80);has('devious','Devious Joker','straight','c',100);has('crafty','Crafty Joker','flush','c',80);
+add('half','Half Joker',1,'+20 Mult ถ้าลงไม่เกิน 3 ใบ',{k:'m',ind:c=>{if(c.play.length<=3)op(c,'m',20)}});
+add('stencil','Joker Stencil',2,'X1 Mult ต่อช่องโจ๊กเกอร์ว่าง (นับตัวเองด้วย)',{k:'x',ind:c=>op(c,'x',Math.max(1,c.g.slots-c.jk.length+c.jk.filter(j=>j.id==='stencil').length))});
+add('fourf','Four Fingers',2,'สีและเรียงใช้แค่ 4 ใบ',{k:'r'});
+add('mime','Mime',2,'ไพ่ที่ถือค้างในมือทำงานซ้ำอีกครั้ง',{k:'t',hrep:()=>1});
+add('banner','Banner',1,'+30 Chips ต่อจำนวนทิ้งที่เหลือ',{k:'c',ind:c=>op(c,'c',30*c.g.disc)});
+add('mystic','Mystic Summit',1,'+15 Mult เมื่อเหลือทิ้ง 0',{k:'m',ind:c=>{if(c.g.disc===0)op(c,'m',15)}});
+add('loyalty','Loyalty Card',2,'X4 Mult ทุกๆ 6 มือ (คิดตอนที่ทำงาน)',{k:'x',ind:c=>op(c,'x',4)});
+add('misprint','Misprint',1,'+0 ถึง 23 Mult แบบสุ่ม (คิดเฉลี่ย 11)',{k:'m',ind:c=>op(c,'m',11)});
+add('dusk','Dusk',2,'ไพ่ที่ลงทำงานซ้ำ ในมือสุดท้ายของรอบ',{k:'t',rep:(x,c)=>c.g.last?1:0});
+add('fist','Raised Fist',1,'+2 เท่าของแต้มไพ่ต่ำสุดที่ถืออยู่ เป็น Mult',{k:'m',hcard:(c,x)=>{if(x===c.low)op(c,'m',2*nom(x.r))}});
+pc('fib','Fibonacci',2,'A 2 3 5 8 ใบละ +8 Mult','m',8,rk(14,2,3,5,8));
+vr('steelj','Steel Joker',2,'x',1.6,'X0.2 เพิ่มต่อไพ่ Steel ในสำรับ');
+pc('scary','Scary Face',1,'ไพ่หน้าคนใบละ +30 Chips','c',30,face);
+add('abstract','Abstract Joker',1,'+3 Mult ต่อโจ๊กเกอร์ 1 ใบ',{k:'m',ind:c=>op(c,'m',3*c.jk.length)});
+add('hack','Hack',2,'2 3 4 5 ทำงานซ้ำอีกครั้ง',{k:'t',rep:x=>rk(2,3,4,5)(x)?1:0});
+add('par','Pareidolia',2,'ไพ่ทุกใบนับเป็นหน้าคน',{k:'r'});
+vr('gros','Gros Michel',1,'m',15,'+15 Mult');
+pc('even','Even Steven',1,'2 4 6 8 10 ใบละ +4 Mult','m',4,rk(2,4,6,8,10));
+pc('odd','Odd Todd',1,'A 3 5 7 9 ใบละ +31 Chips','c',31,rk(14,3,5,7,9));
+add('scholar','Scholar',1,'A ใบละ +20 Chips +4 Mult',{k:'m',card:(c,x)=>{if(rk(14)(x)){c.chips+=20;c.mult+=4}}});
+vr('super','Supernova',1,'m',10,'+Mult เท่าจำนวนครั้งที่เล่นมือนี้');
+vr('bus','Ride the Bus',1,'m',10,'+1 Mult ต่อมือที่ไม่มีหน้าคนติดกัน');
+add('blackb','Blackboard',2,'X3 Mult ถ้าไพ่ที่ถือค้างเป็น ♠ หรือ ♣ ทั้งหมด',{k:'x',ind:c=>{if(c.held.every(x=>suit(x,'S',c.r)||suit(x,'C',c.r)))op(c,'x',3)}});
+vr('runner','Runner',1,'c',60,'+15 Chips ทุกครั้งที่เล่นเรียง');
+vr('ice','Ice Cream',1,'c',70,'+100 Chips ลดลงมือละ 5');
+add('splash','Splash',1,'ไพ่ที่ลงทุกใบทำแต้ม',{k:'r'});
+add('bluej','Blue Joker',1,'+2 Chips ต่อไพ่ที่เหลือในสำรับ',{k:'c',ind:c=>op(c,'c',2*c.g.deck)});
+vr('constel','Constellation',2,'x',1.8,'X0.1 เพิ่มต่อไพ่ดาวเคราะห์ที่ใช้');
+vr('green','Green Joker',1,'m',10,'+1 Mult ต่อมือ -1 ต่อการทิ้ง');
+add('cav','Cavendish',1,'X3 Mult',{k:'x',ind:c=>op(c,'x',3)});
+add('sharp','Card Sharp',2,'X3 Mult ถ้าเล่นมือนี้ไปแล้วในรอบนี้',{k:'x',ind:c=>op(c,'x',3)});
+vr('redc','Red Card',1,'m',9,'+3 Mult ต่อซองที่ข้าม');
+vr('madness','Madness',2,'x',2.5,'X0.5 เพิ่มต่อบลายด์ แต่ทำลายโจ๊กเกอร์อื่น');
+vr('square','Square Joker',1,'c',40,'+4 Chips ทุกครั้งที่ลง 4 ใบ');
+vr('vamp','Vampire',2,'x',2,'X0.1 เพิ่มต่อไพ่เสริมพลังที่ลง');
+vr('holo','Hologram',2,'x',2,'X0.25 เพิ่มต่อไพ่ที่เพิ่มเข้าสำรับ');
+add('baron','Baron',3,'K ที่ถือค้างในมือใบละ X1.5 Mult',{k:'x',hcard:(c,x)=>{if(rk(13)(x))op(c,'x',1.5)}});
+vr('obelisk','Obelisk',3,'x',1.8,'X0.2 เพิ่มต่อมือที่ไม่ใช่มือที่เล่นบ่อยสุด');
+add('photo','Photograph',1,'หน้าคนใบแรกที่ทำแต้ม X2 Mult',{k:'x',card:(c,x)=>{if(x===c.first)op(c,'x',2)}});
+add('chad','Hanging Chad',1,'ไพ่ใบแรกที่ทำแต้มทำงานซ้ำอีก 2 ครั้ง',{k:'t',rep:(x,c)=>x===c.sc[0]?2:0});
+add('base','Baseball Card',3,'โจ๊กเกอร์ระดับ Uncommon ใบละ X1.5 Mult',{k:'x',other:(c,j)=>{if(J[j.id].rar===2)op(c,'x',1.5)}});
+add('bull','Bull',2,'+2 Chips ต่อเงิน $1',{k:'c',ind:c=>op(c,'c',2*Math.max(0,c.g.money))});
+vr('flash','Flash Card',2,'m',12,'+2 Mult ต่อการรีโรลร้าน');
+vr('pop','Popcorn',1,'m',16,'+20 Mult ลดลงรอบละ 4');
+vr('trous','Spare Trousers',2,'m',12,'+2 Mult เมื่อมือมีสองคู่');
+add('ancient','Ancient Joker',3,'ไพ่ดอกที่กำหนดใบละ X1.5 Mult (ดอกเปลี่ยนทุกรอบ)',{k:'x',st:'H',card:(c,x,j)=>{if(suit(x,j.st||'H',c.r))op(c,'x',1.5)}});
+vr('ramen','Ramen',2,'x',1.8,'X2 Mult ลดลงตามไพ่ที่ทิ้ง');
+add('walkie','Walkie Talkie',1,'10 และ 4 ใบละ +10 Chips +4 Mult',{k:'m',card:(c,x)=>{if(rk(10,4)(x)){c.chips+=10;c.mult+=4}}});
+add('seltzer','Seltzer',2,'ไพ่ที่ลงทุกใบทำงานซ้ำ (10 มือ)',{k:'t',rep:()=>1});
+vr('castle','Castle',2,'c',60,'+3 Chips ต่อไพ่ดอกที่กำหนดซึ่งทิ้ง');
+pc('smiley','Smiley Face',1,'ไพ่หน้าคนใบละ +5 Mult','m',5,face);
+vr('camp','Campfire',3,'x',2,'X0.25 เพิ่มต่อการ์ดที่ขาย รีเซ็ตหลังบอส');
+add('acro','Acrobat',2,'X3 Mult ในมือสุดท้ายของรอบ',{k:'x',ind:c=>{if(c.g.last)op(c,'x',3)}});
+add('sock','Sock and Buskin',2,'ไพ่หน้าคนที่ลงทำงานซ้ำ',{k:'t',rep:(x,c)=>face(x,c)?1:0});
+vr('swash','Swashbuckler',1,'m',12,'+Mult เท่ามูลค่าขายของโจ๊กเกอร์อื่น');
+add('smear','Smeared Joker',2,'♥♦ นับเป็นดอกเดียวกัน ♠♣ นับเป็นดอกเดียวกัน',{k:'r'});
+vr('throw','Throwback',2,'x',1.5,'X0.25 เพิ่มต่อบลายด์ที่ข้าม');
+add('blood','Bloodstone',2,'♥ มีโอกาส 1 ใน 2 ได้ X1.5 Mult (คิดเฉลี่ย X1.25)',{k:'x',card:(c,x)=>{if(suit(x,'H',c.r))op(c,'x',1.25)}});
+pc('arrow','Arrowhead',2,'♠ ที่ทำแต้มใบละ +50 Chips','c',50,S('S'));
+pc('onyx','Onyx Agate',2,'♣ ที่ทำแต้มใบละ +7 Mult','m',7,S('C'));
+vr('glassj','Glass Joker',2,'x',2.5,'X0.75 เพิ่มต่อไพ่ Glass ที่แตก');
+add('pot','Flower Pot',2,'X3 Mult ถ้าไพ่ที่ทำแต้มมีครบ 4 ดอก',{k:'x',ind:c=>{const w=c.sc.filter(x=>x.e==='wild').length,n=new Set(c.sc.filter(x=>x.e!=='wild'&&x.e!=='stone').map(x=>x.s)).size;if(n+w>=4)op(c,'x',3)}});
+vr('wee','Wee Joker',3,'c',80,'+8 Chips ทุกครั้งที่ 2 ทำแต้ม');
+add('idol','The Idol',2,'ไพ่ที่กำหนดใบละ X2 Mult (เปลี่ยนทุกรอบ)',{k:'x',st:'H',rt:13,card:(c,x,j)=>{if(x.r===(j.rt||13)&&suit(x,j.st||'H',c.r))op(c,'x',2)}});
+add('double','Seeing Double',2,'X2 Mult ถ้าทำแต้มด้วย ♣ และดอกอื่น',{k:'x',ind:c=>{if(c.sc.some(x=>suit(x,'C',c.r))&&c.sc.some((x,i)=>'SHD'.split('').some(s=>suit(x,s,c.r))&&c.sc.some((y,k)=>k!==i&&suit(y,'C',c.r))))op(c,'x',2)}});
+vr('road','Hit the Road',3,'x',2,'X0.5 เพิ่มต่อ J ที่ทิ้งในรอบนี้');
+has('duo','The Duo','pair','x',2,3);has('trio','The Trio','three','x',3,3);has('family','The Family','four','x',4,3);has('order','The Order','straight','x',3,3);has('tribe','The Tribe','flush','x',2,3);
+add('stunt','Stuntman',3,'+250 Chips (ถือไพ่น้อยลง 2 ใบ)',{k:'c',ind:c=>op(c,'c',250)});
+add('blue','Blueprint',3,'ก๊อปความสามารถโจ๊กเกอร์ทางขวา',{k:'b'});
+add('brain','Brainstorm',3,'ก๊อปความสามารถโจ๊กเกอร์ซ้ายสุด',{k:'b'});
+add('shoot','Shoot the Moon',1,'Q ที่ถือค้างในมือใบละ +13 Mult',{k:'m',hcard:(c,x)=>{if(rk(12)(x))op(c,'m',13)}});
+add('driver',"Driver's License",3,'X3 Mult ถ้ามีไพ่เสริมพลัง 16 ใบขึ้นไป',{k:'x',ind:c=>op(c,'x',3)});
+add('boots','Bootstraps',2,'+2 Mult ต่อเงินทุก $5',{k:'m',ind:c=>op(c,'m',2*Math.floor(Math.max(0,c.g.money)/5))});
+add('shortcut','Shortcut',2,'เรียงข้ามได้ทีละ 1 แต้ม',{k:'r'});
+vr('stonej','Stone Joker',2,'c',75,'+25 Chips ต่อไพ่ Stone ในสำรับ');
+vr('lucky','Lucky Cat',2,'x',2,'X0.25 เพิ่มทุกครั้งที่ไพ่ Lucky ทำงาน');
+vr('dagger','Ceremonial Dagger',2,'m',20,'+Mult สะสมจากการทำลายโจ๊กเกอร์ทางขวา');
+vr('fortune','Fortune Teller',1,'m',10,'+1 Mult ต่อไพ่ทาโรต์ที่ใช้');
+vr('erosion','Erosion',2,'m',12,'+4 Mult ต่อไพ่ที่หายไปจาก 52 ใบ');
+vr('canio','Canio',4,'x',3,'X1 เพิ่มเมื่อไพ่หน้าคนถูกทำลาย');
+add('trib','Triboulet',4,'K และ Q ที่ทำแต้มใบละ X2 Mult',{k:'x',card:(c,x)=>{if(rk(13,12)(x))op(c,'x',2)}});
+vr('yorick','Yorick',4,'x',3,'X1 เพิ่มทุก 23 ใบที่ทิ้ง');
+
+function rules(jk){const h=i=>jk.some(j=>j.id===i);return{ff:h('fourf'),sh:h('shortcut'),par:h('par'),splash:h('splash'),smear:h('smear')}}
+function classify(p,r){
+  const n=p.filter(x=>x.e!=='stone'),by={};n.forEach(x=>(by[x.r]=by[x.r]||[]).push(x));
+  const g=Object.values(by).sort((a,b)=>b.length-a.length||b[0].r-a[0].r),need=r.ff?4:5;
+  let fl=null;for(const s of 'SHCD'){const m=n.filter(x=>suit(x,s,r));if(m.length>=need&&(!fl||m.length>fl.length))fl=m}
+  let st=null;
+  if(n.length>=need){const have=v=>by[v===1?14:v];
+    for(let a=1;a<=14&&!st;a++)if(have(a)){const run=[a];let c=a;for(;;){if(c<14&&have(c+1))c++;else if(r.sh&&c<13&&have(c+2))c+=2;else break;run.push(c)}
+      const u=[...new Set(run.map(v=>v===1?14:v))];if(u.length>=need)st=n.filter(x=>u.includes(x.r))}}
+  const a=g[0]?.length||0,b=g[1]?.length||0,H={pair:a>=2,two:a>=2&&b>=2,three:a>=3,four:a>=4,straight:!!st,flush:!!fl};
+  let t='high',sc=n.length?[n.reduce((m,x)=>x.r>m.r?x:m)]:[];
+  const uni=(x,y)=>n.filter(z=>x.includes(z)||y.includes(z));
+  if(a>=5&&fl){t='ff';sc=g[0]}else if(a===3&&b>=2&&fl){t='fh';sc=n}else if(a>=5){t='five';sc=g[0]}
+  else if(st&&fl){t='sf';sc=uni(st,fl)}else if(a>=4){t='four';sc=g[0]}else if(a===3&&b>=2){t='full';sc=n}
+  else if(fl){t='flush';sc=fl}else if(st){t='straight';sc=st}else if(a===3){t='three';sc=g[0]}
+  else if(b===2){t='two';sc=[...g[0],...g[1]]}else if(a===2){t='pair';sc=g[0]}
+  return{t,has:H,sc:p.filter(x=>r.splash||x.e==='stone'||sc.includes(x))};
+}
+function resolve(jk){return jk.map((j,i)=>{let k=i,seen=0;while(jk[k]&&(jk[k].id==='blue'||jk[k].id==='brain')){k=jk[k].id==='blue'?k+1:0;if(++seen>jk.length)return null}return jk[k]||null})}
+function score(play,hand,jk,g,cl,R,A){
+  R=R||rules(jk);A=A||resolve(jk);cl=cl||classify(play,R);const h=HB[cl.t],lv=Math.max(1,g.lv[cl.t]||1);
+  const c={chips:h[3]+h[5]*(lv-1),mult:h[4]+h[6]*(lv-1),play,held:hand.filter(x=>!play.includes(x)),has:cl.has,jk,g,r:R,sc:cl.sc};
+  c.first=c.sc.find(x=>face(x,c));c.low=null;for(const x of c.held)if(x.e!=='stone'&&(!c.low||x.r<=c.low.r))c.low=x;
+  const D=A.map(j=>j&&J[j.id]);
+  for(const x of c.sc){let n=1+(x.seal==='red'?1:0);D.forEach(d=>{if(d&&d.rep)n+=d.rep(x,c)});
+    while(n-->0){c.chips+=x.e==='stone'?50:nom(x.r)+(x.e==='bonus'?30:0);if(x.e==='mult')c.mult+=4;if(x.e==='lucky')c.mult+=4;if(x.e==='glass')c.mult*=2;
+      if(x.ed==='foil')c.chips+=50;if(x.ed==='holo')c.mult+=10;if(x.ed==='poly')c.mult*=1.5;
+      D.forEach((d,i)=>d&&d.card&&d.card(c,x,A[i]))}}
+  for(const x of c.held){let n=1+(x.seal==='red'?1:0);D.forEach(d=>{if(d&&d.hrep)n+=d.hrep(x,c)});
+    while(n-->0){if(x.e==='steel')c.mult*=1.5;D.forEach(d=>d&&d.hcard&&d.hcard(c,x))}}
+  jk.forEach((j,i)=>{if(j.ed==='foil')c.chips+=50;if(j.ed==='holo')c.mult+=10;const d=D[i];if(d&&d.ind)d.ind(c,A[i].v??d.v);
+    D.forEach(o=>o&&o.other&&o.other(c,j));if(j.ed==='poly')c.mult*=1.5});
+  return{s:Math.floor(c.chips*c.mult),chips:c.chips,mult:c.mult,t:cl.t,sc:c.sc,play};
+}
+const pri=x=>(x.e==='glass'||x.ed==='poly'?100:0)+(x.ed==='holo'||x.e==='mult'?-100:0)-nom(x.r)/20;
+function subsets(hand,jk){const R=rules(jk),out=[],n=hand.length;
+  for(let m=1;m<1<<n;m++){const p=[];for(let i=0;i<n;i++)if(m>>i&1)p.push(hand[i]);if(p.length>5)continue;
+    p.sort((a,b)=>pri(a)-pri(b));out.push({p,cl:classify(p,R)})}return out}
+function best(hand,jk,g,sub){let b=null;sub=sub||subsets(hand,jk);const R=rules(jk),A=resolve(jk);
+  for(const q of sub){const r=score(q.p,hand,jk,g,q.cl,R,A);if(!b||r.s>b.s||r.s===b.s&&r.play.length<b.play.length)b=r}
+  if(b&&b.play.length>1){let go=true;while(go){go=false;for(let i=0;i<b.play.length;i++)for(let k=0;k<b.play.length;k++)if(i!==k){const p=b.play.slice();p.splice(k,0,p.splice(i,1)[0]);const r=score(p,hand,jk,g);if(r.s>b.s){b=r;go=true}}}}
+  return b}
+function climb(play,hand,jk,g){let o=jk.slice(),b=score(play,hand,o,g).s,go=true;
+  while(go){go=false;for(let i=0;i<o.length;i++)for(let k=0;k<o.length;k++)if(i!==k){const q=o.slice();q.splice(k,0,q.splice(i,1)[0]);const s=score(play,hand,q,g).s;if(s>b){b=s;o=q;go=true}}}
+  return o}
+const cls={r:0,c:1,t:2,m:3,b:4,x:5};
+function solve(hand,jk,g){const sub=subsets(hand,jk),b0=best(hand,jk,g,sub);let res={jk,b:b0};
+  if(!b0)return res;
+  const starts=[jk,jk.slice().sort((a,b)=>cls[J[a.id].k]-cls[J[b.id].k])];
+  for(let o of starts)for(let n=0;n<3;n++){const b=best(hand,o,g,sub);const q=climb(b.play,hand,o,g),c=best(hand,q,g,sub);if(c.s>res.b.s)res={jk:q,b:c};if(q.every((x,i)=>x===o[i]))break;o=q}
+  return res}
+// what single joker (added, or swapped in) raises the best hand most
+function* advise(hand,jk,g,leg){const free=jk.length<g.slots,list=[];
+  for(const id in J){if(jk.some(j=>j.id===id)||(J[id].rar===4&&!leg))continue;const nj={id,ed:'',v:J[id].v,st:J[id].st,rt:J[id].rt};let top=null;
+    for(let i=0;i<(free?1:jk.length);i++){const q=free?jk.slice():jk.filter((_,k)=>k!==i);let at=q.findIndex(j=>cls[J[j.id].k]>=cls[J[id].k]);if(at<0)at=q.length;q.splice(at,0,nj);
+      const b=best(hand,q,g);if(b&&(!top||b.s>top.s))top={id,s:b.s,jk:q,out:free?null:jk[i].id}}
+    if(top)list.push(top);yield list}
+  list.sort((a,b)=>b.s-a.s);
+  for(const t of list.slice(0,14)){const r=solve(hand,t.jk,g);t.s=r.b.s;t.jk=r.jk;t.b=r.b;yield list}
+  list.sort((a,b)=>b.s-a.s)}
+const C=(t,e='',ed='',seal='')=>t.split(' ').map(q=>({r:{A:14,K:13,Q:12,J:11,T:10}[q[0]]||+q[0],s:q[1],e,ed,seal}));
+const PRE=[
+ {n:'ฟลัชดอกจิกสายรุ้ง',w:'ต้นเกม',d:'โจ๊กเกอร์ใบเดียวที่เป็น Polychrome ยังไม่ถึงล้าน แต่เริ่มง่าย ต่อยอดไปสายฟลัชได้',j:[['glut','poly']],lv:{},c:()=>C('9C 7C 5C 3C 2C AS 9H 5H')},
+ {n:'ฟลัชโพแดง',w:'กลางเกม',d:'อัปดาว Jupiter ให้ฟลัชเลเวล 8 ไพ่ Glass ใบแรกทำงานซ้ำด้วย Hanging Chad แล้วคูณซ้อนกับ Bloodstone',j:[['chad',''],['lusty',''],['blood',''],['tribe',''],['cav','']],lv:{flush:8},c:()=>[...C('AH KH QH','glass'),...C('9H 8H'),...C('4C 3S 2D')]},
+ {n:'Photograph + Hanging Chad',w:'กลางเกม',d:'หน้าคนใบแรกทำงานซ้ำหลายครั้ง ได้ X2 ทุกครั้ง ทุกตัวหาได้ไม่ยาก',j:[['smiley',''],['photo',''],['chad',''],['sock',''],['cav','']],lv:{three:4},c:()=>[...C('KH','glass'),...C('KS KD'),...C('7C 5D 4C 3S 2D')]},
+ {n:'โฟร์การ์ด 5 ตัวคูณ',w:'กลางเกม',d:'โฟร์การ์ดนับว่ามีคู่กับตองด้วย The Duo, The Trio และ The Family จึงทำงานพร้อมกัน',j:[['jolly',''],['zany',''],['duo',''],['trio',''],['family','']],lv:{four:7},c:()=>[...C('AH AS AD AC','glass'),...C('9D 7C 4S 2D')]},
+ {n:'Hack + ไพ่เล็ก',w:'ปลายเกม',d:'2 3 5 ทำงานซ้ำด้วย Hack และได้ +8 Mult จาก Fibonacci ทุกครั้ง',j:[['fib',''],['hack',''],['seltzer',''],['chad',''],['cav','']],lv:{full:8},c:()=>[...C('5H 5S 5D 3C 3H','glass','','red'),...C('9D 8C 7S')]},
+ {n:'Triboulet คิงควีน',w:'ปลายเกม',d:'K และ Q ทุกใบ X2 พร้อมทำงานซ้ำ ต้องได้ Triboulet จากไพ่ The Soul',j:[['smiley',''],['blue',''],['trib',''],['sock',''],['chad','']],lv:{full:6},c:()=>[...C('KH KS KD QH QS','glass','','red'),...C('7D 4C 2S')]},
+ {n:'Baron + Mime',w:'ปลายเกม',d:'ลงไพ่ใบเดียว ที่เหลือถือ K แบบ Steel ตราแดงไว้ในมือ แต้มมาจากไพ่ที่ไม่ได้ลง',j:[['blue',''],['baron',''],['mime',''],['brain',''],['cav','']],lv:{high:5},c:()=>[...C('AH','glass'),...C('KS KH KD KC KS KH KD','steel','','red')]},
+];
+// jokers that give no score by themselves
+const U={};const ut=(id,name,rar,desc)=>U[id]={id,name,rar,desc,k:'u'};
+ut('8ball','8 Ball',1,'ไพ่ 8 ที่ทำแต้มมีโอกาส 1 ใน 4 สร้างไพ่ทาโรต์');ut('astro','Astronomer',2,'การ์ดและซองดาวเคราะห์ในร้านฟรี');ut('burglar','Burglar',2,'เริ่มบลายด์แล้วลงไพ่ได้เพิ่ม 3 มือ แต่ทิ้งไพ่ไม่ได้');ut('burnt','Burnt Joker',3,'อัปเลเวลมือของไพ่ที่ทิ้งครั้งแรกในแต่ละรอบ');ut('business','Business Card',1,'หน้าคนที่ทำแต้มมีโอกาส 1 ใน 2 ให้เงิน $2');ut('carto','Cartomancer',2,'เริ่มบลายด์แล้วสร้างไพ่ทาโรต์ 1 ใบ');ut('cert','Certificate',2,'เริ่มรอบแล้วได้ไพ่สุ่มที่มีตราประทับ');ut('chaos','Chaos the Clown',1,'สุ่มร้านใหม่ฟรี 1 ครั้งต่อร้าน');ut('chicot','Chicot',4,'ปิดความสามารถบอสทุกตัว');ut('cloud9','Cloud 9',2,'จบรอบได้ $1 ต่อไพ่ 9 ในสำรับ');ut('credit','Credit Card',1,'ติดหนี้ได้ถึง $20');ut('delayed','Delayed Gratification',1,'ได้ $2 ต่อครั้งที่ทิ้งไพ่ได้ ถ้าไม่ทิ้งเลยทั้งรอบ');ut('cola','Diet Cola',2,'ขายเพื่อรับ Double Tag');ut('dna','DNA',3,'มือแรกลงใบเดียว ได้สำเนาไพ่ใบนั้น');ut('drunk','Drunkard',1,'ทิ้งไพ่ได้เพิ่ม 1 ครั้ง');ut('egg','Egg',1,'ราคาขายเพิ่ม $3 ทุกรอบ');ut('faceless','Faceless Joker',1,'ทิ้งหน้าคนพร้อมกัน 3 ใบ ได้ $5');ut('gift','Gift Card',2,'จบรอบเพิ่มราคาขาย $1 ให้โจ๊กเกอร์และการ์ดใช้แล้วทิ้งทุกใบ');ut('golden','Golden Joker',1,'จบรอบได้ $4');ut('hallu','Hallucination',1,'เปิดซองมีโอกาส 1 ใน 2 ได้ไพ่ทาโรต์');ut('hiker','Hiker',2,'ไพ่ที่ทำแต้มได้ +5 Chips ถาวร');ut('invis','Invisible Joker',3,'ครบ 2 รอบแล้วขาย ได้สำเนาโจ๊กเกอร์สุ่ม');ut('juggler','Juggler',1,'ถือไพ่ในมือเพิ่ม 1 ใบ');ut('lucha','Luchador',2,'ขายเพื่อปิดความสามารถบอส');ut('mail','Mail-In Rebate',1,'ได้ $5 ต่อไพ่แต้มที่กำหนดที่ทิ้ง');ut('marble','Marble Joker',2,'เริ่มบลายด์แล้วเพิ่มไพ่ Stone 1 ใบ');ut('matador','Matador',2,'ได้ $8 เมื่อมือที่ลงโดนความสามารถบอส');ut('andy','Merry Andy',2,'ทิ้งไพ่ได้เพิ่ม 3 ครั้ง แต่ถือไพ่น้อยลง 1 ใบ');ut('midas','Midas Mask',2,'หน้าคนที่ทำแต้มกลายเป็นไพ่ Gold');ut('bones','Mr. Bones',2,'กันแพ้ 1 ครั้งถ้าทำแต้มได้ 25%');ut('oops','Oops! All 6s',2,'โอกาสทุกอย่างเพิ่มเป็นสองเท่า');ut('perkeo','Perkeo',4,'ออกจากร้านแล้วสร้างสำเนา Negative ของการ์ดใช้แล้วทิ้ง');ut('parking','Reserved Parking',1,'หน้าคนที่ถือไว้มีโอกาส 1 ใน 2 ให้ $1');ut('riff','Riff-Raff',1,'เริ่มบลายด์แล้วได้โจ๊กเกอร์ Common 2 ใบ');ut('rocket','Rocket',2,'จบรอบได้ $1 เพิ่ม $2 ทุกครั้งที่ชนะบอส');ut('gem','Rough Gem',2,'♦ ที่ทำแต้มใบละ $1');ut('sat','Satellite',2,'จบรอบได้ $1 ต่อชนิดดาวเคราะห์ที่ใช้');ut('seance','Séance',2,'ลง Straight Flush แล้วได้การ์ด Spectral');ut('show','Showman',2,'การ์ดในร้านออกซ้ำกับที่มีได้');ut('sixth','Sixth Sense',2,'มือแรกลงไพ่ 6 ใบเดียว ทำลายแล้วได้ Spectral');ut('space','Space Joker',2,'มีโอกาส 1 ใน 4 อัปเลเวลมือที่ลง');ut('superp','Superposition',1,'ลงเรียงที่มี A แล้วได้ไพ่ทาโรต์');ut('ticket','Golden Ticket',1,'ไพ่ Gold ที่ทำแต้มใบละ $4');ut('moon','To the Moon',2,'ดอกเบี้ยเพิ่ม $1 ต่อเงินทุก $5');ut('todo','To Do List',1,'ได้ $4 เมื่อลงมือที่กำหนด');ut('trading','Trading Card',2,'ทิ้งครั้งแรกแค่ใบเดียว ทำลายไพ่นั้นแล้วได้ $3');ut('troub','Troubadour',2,'ถือไพ่เพิ่ม 2 ใบ แต่ลงได้น้อยลง 1 มือ');ut('bean','Turtle Bean',2,'ถือไพ่เพิ่ม 5 ใบ ลดลงรอบละ 1');ut('vaga','Vagabond',3,'ลงไพ่ตอนมีเงินไม่เกิน $4 ได้ไพ่ทาโรต์');
+const ALL={...J,...U};
+// pairs whose link is not visible in one hand's score. Shown on both cards.
+const LK=`stencil baron มีสองใบก็พอ เหลือช่องว่างให้ Stencil คูณ|fourf tribe ฟลัชใช้แค่ 4 ใบ ได้ X2 เกือบทุกมือ|fourf order เรียงแค่ 4 ใบ ได้ X3 ง่ายขึ้น|fourf droll ลงฟลัช 4 ใบได้ +10 Mult|shortcut order เรียงข้ามแต้มได้ ได้ X3 บ่อยขึ้น|shortcut crazy ทำเรียงง่ายขึ้น ได้ +12 Mult|shortcut fourf เรียงข้ามแต้มและใช้แค่ 4 ใบ ทำเรียงได้แทบทุกมือ|smear tribe มีแค่แดงหรือดำก็เป็นฟลัช ได้ X2 ง่ายมาก|smear blood ข้าวหลามตัดก็ได้โอกาส X1.5|smear onyx โพดำก็ได้ +7 Mult|splash scary ไพ่ที่ไม่เข้าชุดก็ทำแต้มด้วย หน้าคนได้ครบทุกใบ|splash pot ไพ่ 4 ดอกทำแต้มครบโดยไม่ต้องเข้าชุด|splash onyx ♣ ที่ไม่เข้าชุดก็ได้ +7 Mult|abstract blue เต็มช่องไว้ได้ +3 ต่อใบ และ Blueprint ก๊อปซ้ำ|8ball oops โอกาสได้ทาโรต์เพิ่มเป็น 1 ใน 2|8ball chad ไพ่ 8 ใบแรกได้ลุ้นซ้ำอีก 2 ครั้ง|8ball fortune ได้ทาโรต์บ่อย Fortune Teller โตเร็ว|astro constel ดาวเคราะห์ฟรี ใช้ได้ไม่อั้น Constellation โตทุกใบ|astro sat ใช้ดาวเคราะห์หลายชนิด Satellite จ่ายเงินมากขึ้น|burglar acro มีมือให้ลงเพิ่ม แต่ยังเหลือมือสุดท้ายไว้ใช้ X3|burglar mystic ทิ้งไพ่เหลือ 0 ทันที Mystic Summit ทำงานตั้งแต่มือแรก|burglar green ลงได้หลายมือและไม่มีการทิ้งมาลดแต้ม|burnt super อัปเลเวลมือเดิมซ้ำๆ พร้อมนับจำนวนครั้งที่เล่น|business par ไพ่ทุกใบนับเป็นหน้าคน ลุ้นเงินได้ทุกใบ|business sock หน้าคนทำงานซ้ำ ลุ้นเงินสองรอบ|business oops โอกาสได้เงินกลายเป็น 100%|carto fortune ได้ทาโรต์ฟรีทุกบลายด์ Fortune Teller โตต่อเนื่อง|cert holo ได้ไพ่ใหม่ทุกรอบ Hologram โตทุกรอบ|cert dagger ได้เวลาเตรียมสำรับระหว่างที่มีดสะสม Mult|chaos flash สุ่มร้านฟรี Flash Card ก็ได้ +2 Mult|chicot stunt ไม่ต้องกลัวบอสที่ลดจำนวนไพ่ในมือ|cloud9 moon เงินเข้าทุกรอบ ดอกเบี้ยเพิ่มตาม|credit bull ใช้คู่กันไม่ดี ติดหนี้แล้ว Bull ไม่ให้แต้ม|delayed banner ไม่ทิ้งไพ่เลย ได้ทั้งเงินและ Chips|delayed green ไม่ทิ้งไพ่ Green Joker จึงไม่ลด|cola show ได้ลุ้นแท็กและการ์ดซ้ำที่ต้องการ|dna holo สำเนาไพ่เพิ่มเข้าสำรับ Hologram โตทันที|dna baron ก๊อปคิงดีๆ ไว้ถือเต็มมือ|dna trib เพิ่มจำนวนคิงและควีนในสำรับ|drunk yorick ทิ้งได้มากขึ้น Yorick โตเร็ว|drunk castle ทิ้งไพ่ดอกที่กำหนดได้มากขึ้น|drunk banner ครั้งที่ทิ้งได้เพิ่มขึ้น Banner ได้ Chips เพิ่ม|egg swash ราคาขายไข่เพิ่มทุกรอบ กลายเป็น Mult|egg dagger ให้มีดกินไข่ที่ราคาสูง ได้ Mult สองเท่าของราคา|egg gift ราคาขายเพิ่มสองทาง|faceless par ไพ่ทุกใบเป็นหน้าคน ทิ้ง 3 ใบได้เงินทุกครั้ง|faceless road ทิ้ง J ได้ทั้งเงินและ X Mult|gift swash ราคาขายของทุกใบเพิ่ม Swashbuckler โตตาม|golden moon มีเงินเก็บมากขึ้น ดอกเบี้ยเพิ่ม|golden bull เงินมากขึ้น Chips มากขึ้น|hallu oops เปิดซองได้ทาโรต์ทุกครั้ง|hallu fortune ได้ทาโรต์มาใช้บ่อยขึ้น|hiker hack ไพ่เล็กทำงานซ้ำ ได้ Chips ถาวรสองเท่า|hiker chad ไพ่ใบแรกได้ Chips ถาวร 3 ครั้งต่อมือ|hiker splash ไพ่ทุกใบที่ลงได้ Chips ถาวรหมด|invis blue ได้ Blueprint เพิ่มอีกใบ|invis trib ก๊อปตัวตำนานได้|juggler baron ถือคิงได้มากขึ้น|juggler shoot ถือควีนได้มากขึ้น|lucha matador เลือกได้ว่าจะปิดบอสหรือปั๊มเงิน|mail yorick ทิ้งไพ่บ่อยอยู่แล้ว ได้เงินไปด้วย|marble stonej ไพ่ Stone เพิ่มทุกบลายด์ Stone Joker โตตลอด|marble holo ทุกใบที่เพิ่มเข้าสำรับทำให้ Hologram โต|matador bull ได้เงินก้อนจากบอส Bull แรงขึ้น|andy yorick ทิ้งได้เพิ่ม 3 ครั้ง Yorick โตเร็วมาก|andy castle ทิ้งได้เยอะ Castle สะสมไว|midas vamp หน้าคนกลายเป็น Gold แล้ว Vampire ดูดพลังได้ทุกมือ|midas ticket หน้าคนเป็น Gold แล้วทำแต้มได้เงินใบละ $4|midas par ไพ่ทุกใบกลายเป็น Gold ได้|bones super กันพลาดช่วงต้นที่กำลังปั้นตัวโต|oops blood โอกาส X1.5 ของโพแดงกลายเป็น 100%|oops lucky ไพ่ Lucky ออกผลบ่อยขึ้นเท่าตัว|oops space โอกาสอัปเลเวลเป็น 1 ใน 2|oops cav ระวัง โอกาสที่ Cavendish จะหายก็เพิ่มด้วย|perkeo constel ก๊อปดาวเคราะห์ทุกร้าน ใช้ได้เรื่อยๆ|perkeo fortune ก๊อปทาโรต์ทุกร้าน|perkeo astro ดาวเคราะห์ฟรีและก๊อปเพิ่มอีก|parking par ไพ่ที่ถือทุกใบลุ้นเงินได้|parking mime ไพ่ที่ถือไว้ลุ้นเงินซ้ำ|riff abstract ได้โจ๊กเกอร์มาเติมช่อง Abstract ได้ +3 ต่อใบ|riff dagger มีของให้มีดกินทุกบลายด์|riff madness มีตัวให้ทำลายแทนตัวหลัก|riff swash ตัวที่ได้ฟรีเพิ่มราคาขายรวม|riff camp ขายตัวที่ได้ฟรี Campfire โตตัวละ X0.25|rocket moon เงินก้อนโตขึ้น ดอกเบี้ยมากขึ้น|rocket boots เงินมากขึ้น Bootstraps ให้ Mult มากขึ้น|gem greedy เล่นสายข้าวหลามตัดได้ทั้งเงินและ Mult|gem smear โพแดงก็นับเป็นข้าวหลามตัด|gem tribe ลงฟลัชข้าวหลามตัดได้เงินพร้อม X2|sat constel ใช้ดาวเคราะห์แล้วได้ทั้งเงินและ X Mult|seance fourf ลง Straight Flush ง่ายขึ้นมาก|seance shortcut เรียงข้ามแต้มได้ ทำ Straight Flush ง่ายขึ้น|seance smear สองดอกนับรวมกัน ทำ Straight Flush ง่ายขึ้น|show riff เปิดโอกาสได้ตัวเดิมซ้ำ|show blue ลุ้น Blueprint ใบที่สอง|show base ลุ้น Uncommon ตัวเดิมซ้ำมาให้ Baseball Card คูณ|sixth erosion ทำลายไพ่ออกจากสำรับ Erosion ได้ Mult|space oops โอกาสอัปเลเวลเพิ่มเท่าตัว|space super เล่นมือเดิมซ้ำ ได้ทั้งเลเวลและ Mult|space sharp ลงมือเดิมซ้ำในรอบเดียวกัน|superp shortcut ทำเรียงได้ง่ายขึ้น|superp fourf เรียงแค่ 4 ใบก็พอ|superp order ลงเรียงได้ทั้งทาโรต์และ X3|ticket chad ไพ่ Gold ใบแรกจ่ายเงิน 3 ครั้ง|moon bull เก็บเงินไว้ได้ทั้งดอกเบี้ยและ Chips|moon boots เก็บเงินไว้ได้ทั้งดอกเบี้ยและ Mult|todo space ลงมือหลากหลายได้เงินและลุ้นเลเวล|trading erosion ทำลายไพ่ทุกรอบ Erosion โตต่อเนื่อง|trading canio ทำลายหน้าคนได้ Canio โตทีละ X1|troub baron ถือคิงได้เพิ่ม 2 ใบ|troub shoot ถือควีนได้เพิ่ม 2 ใบ|bean baron ถือไพ่เพิ่ม 5 ใบ คิงเต็มมือ|bean mime ไพ่ที่ถือมากขึ้น ทำงานซ้ำทุกใบ|vaga fortune ได้ทาโรต์ทุกมือ Fortune Teller โตเร็ว|vaga credit ใช้เงินจนเหลือน้อยหรือติดลบได้|lucky chad ไพ่ Lucky ใบแรกลุ้นซ้ำ 3 ครั้ง|canio par ไพ่ทุกใบเป็นหน้าคน ทำลายใบไหนก็โต|canio sixth ใช้คู่ Pareidolia แล้วทำลายไพ่ 6 ก็โต|glassj oops ไพ่ Glass แตกบ่อยขึ้น Glass Joker โตเร็ว|runner shortcut ทำเรียงได้บ่อยขึ้น Runner โตเร็ว|runner fourf เรียงแค่ 4 ใบก็โต|wee hack ไพ่ 2 ทำงานซ้ำ Wee Joker โตสองเท่า|wee chad ไพ่ 2 ใบแรกโต 3 ครั้งต่อมือ|square four ลงโฟร์การ์ดพอดี 4 ใบโตทุกมือ|vamp driver อย่าใช้คู่กัน Vampire ลบพลังที่ Driver's License ต้องนับ|flash camp ร้านที่สุ่มบ่อยมีของให้ซื้อมาขาย|castle yorick ทิ้งไพ่ครั้งเดียวโตสองตัว|road yorick ทิ้ง J ได้ทั้งสองทาง|stencil blue Blueprint ก๊อป X Mult ของ Stencil ได้แม้ช่องเหลือน้อย|throw cola ข้ามบลายด์ได้ทั้งแท็กและ X Mult|obelisk todo สลับมือไปเรื่อยๆ ได้ทั้งคู่|redc hallu เปิดหรือข้ามซองก็ได้ประโยชน์|bus smiley อย่าใช้คู่กัน หน้าคนทำแต้มแล้ว Ride the Bus รีเซ็ต`.split('|').map(l=>{const m=l.match(/^(\S+) (\S+) (.*)$/);return{a:m[1],b:m[2],t:m[3],bad:/^(ใช้คู่กันไม่ดี|อย่าใช้คู่กัน|ระวัง)/.test(m[3])}}).filter(l=>ALL[l.a]&&ALL[l.b]);
+// sample hands with plain cards: [cards played, cards held, hand level]
+const SC=[];const sc=(n,p,h,o)=>SC.push({n,p:C(p),h:h?C(h):[],o:o||{}});
+for(const [s,n] of [['H','โพแดง'],['S','โพดำ'],['C','ดอกจิก'],['D','ข้าวหลามตัด']]){const o='SHCD'.replace(s,'');sc('Flush '+n,`K${s} Q${s} 9${s} 8${s} 5${s}`,`6${o[0]} 4${o[1]} 3${o[2]}`)}
+sc('Straight','AS KH QD JC TS','7H 5C 3D');sc('Straight (ไพ่เล็ก)','AS 2H 3D 4C 5S','9H 7C KD');sc('Straight Flush','9H 8H 7H 6H 5H','KS 3C 2D');
+for(const r of 'KQA8525T'.split('').filter((x,i,a)=>a.indexOf(x)===i)){const z=r==='A'?'K':'A',y=r==='7'?'6':'7';
+ sc('Three of a Kind '+(r==='T'?10:r),`${r}H ${r}S ${r}C`,`9D ${y}H 4C 3D 6S`);sc('Four of a Kind '+(r==='T'?10:r),`${r}H ${r}S ${r}C ${r}D`,`9D ${y}H 4C 3D`);
+ const q={K:'Q',Q:'K',A:'2',8:'5',5:'3',2:'3',T:'4'}[r];sc(`Full House ${r==='T'?10:r} กับ ${q}`,`${r}H ${r}S ${r}C ${q}D ${q}H`,`9D 7S 6C`)}
+sc('Two Pair K กับ Q','KH KS QC QD','9D 7H 4C 3D');sc('Pair K','KH KS','9D 7H 4C 3D 2S 6C');sc('Pair A','AH AS','9D 7H 4C 3D 6S 8C');
+sc('High Card (ถือ K เต็มมือ)','AH','KS KH KD KC KS KH KD');sc('High Card (ถือ Q เต็มมือ)','AH','QS QH QD QC QS QH QD');sc('Four of a Kind (ถือไพ่ดำ)','AH AS AC AD','9S 7C 4C 3S');
+sc('Two Pair ♣ กับดอกอื่น','KC KH 7C 7D','9S 6C 4S 3C');sc('Flush 4 ใบ','KH QH 9H 5H 3S','7S 6C 4D');sc('Straight แบบข้ามแต้ม','KS JH 9D 7C 5S','3H 2C');sc('Flush สองสีรวมกัน','KH QD 9H 8D 5H','7S 6C 4S');sc('Pair พร้อมไพ่อื่นอีก 3 ใบ','KH KS 9H 8H 5H','7S 6C 4D');
+const LV=Object.fromEntries(HANDS.map(h=>[h[0],5]));
+const G=n=>({lv:LV,money:25,disc:3,last:true,deck:40,slots:5});
+const mk0=id=>({id,ed:'',v:J[id].v,st:J[id].st,rt:J[id].rt});
+const ord=jk=>jk.sort((a,b)=>cls[J[a.id].k]-cls[J[b.id].k]);
+function sval(ids,s){const jk=ord(ids.map(mk0)),g=G();g.disc=ids.includes('mystic')?0:3;for(const j of jk){if(j.id==='blue'){const x=jk.filter(q=>q.id!=='blue'&&q.id!=='brain'),t=x[x.length-1];if(t){jk.splice(jk.indexOf(j),1);jk.splice(jk.indexOf(t),0,j)}break}}
+ return score(s.p,[...s.p,...s.h],jk,g).s}
+const near=id=>LK.filter(l=>l.a===id||l.b===id).map(l=>({id:l.a===id?l.b:l.a,t:l.t,bad:l.bad}));
+const PAS=['fourf','shortcut','smear','par','splash'];
+function why(a,b,s){const A=J[a],B=J[b],R=x=>x==='chad'?'ไพ่ใบแรกทำงาน 3 ครั้ง':x==='sock'?'หน้าคนทำงานซ้ำ':x==='hack'?'ไพ่ 2 3 4 5 ทำงานซ้ำ':x==='mime'?'ไพ่ที่ถือไว้ทำงานซ้ำ':x==='dusk'?'มือสุดท้ายไพ่ทำงานซ้ำทุกใบ':'ไพ่ที่ลงทำงานซ้ำทุกใบ';
+ for(const[x,y]of[[a,b],[b,a]]){if(x==='blue'||x==='brain')return`${J[x].name} ก๊อป ${J[y].name} เท่ากับมีสองใบ`;if(J[x].k==='t'&&(J[y].card||J[y].hcard))return`${R(x)} ความสามารถของ ${J[y].name} จึงทำงานเพิ่มตาม`;
+  if(x==='par'&&['scary','smiley','photo','sock'].includes(y))return`ไพ่ทุกใบนับเป็นหน้าคน ${J[y].name} ใช้ได้กับทุกใบ`;if(x==='base'&&J[y].rar===2)return`${J[y].name} เป็น Uncommon จึงได้ X1.5 จาก Baseball Card`;if(x==='smear')return'รวมสองดอกเป็นดอกเดียว ทำเงื่อนไขของอีกใบง่ายขึ้น';if(x==='stencil')return''}
+ if(A.k!==B.k&&(A.k==='x'||B.k==='x')){const m=A.k==='x'?b:a,x=A.k==='x'?a:b;return`${J[m].name} เพิ่ม ${J[m].k==='c'?'Chips':'Mult'} ให้ แล้ว ${J[x].name} คูณต่อ`}
+ if(A.k==='x'&&B.k==='x')return'ตัวคูณสองใบคูณซ้อนกัน';if(A.k!==B.k)return'ได้ทั้ง Chips และ Mult';return'เงื่อนไขตรงกันในมือเดียว'}
+const NOPT=['ancient','idol','loyalty','madness','dagger'],SKIP=['abstract','loyalty','misprint'];
+function find(id){ // what works with this joker
+ if(U[id])return{id,link:near(id)};
+ const base=SC.map(s=>sval([],s)),one=SC.map(s=>sval([id],s)),gain=one.map((v,i)=>v/base[i]);
+ const pr=[];for(const o in J){if(o===id||J[o].rar===4||o==='brain'&&id!=='blue'||SKIP.includes(o))continue;let top=null;SC.forEach((s,i)=>{const solo=sval([o],s)/base[i],v=sval([id,o],s),syn=v/base[i]/(gain[i]*solo);
+   const active=gain[i]>1.001||solo>1.001;if(!active)return;const q=Math.pow(syn,1.6)*Math.log10(v);if(syn>1.04&&(!top||q>top.q))top={id:o,q,s:i,v,syn,x:v/one[i]}});if(top&&top.x>1.05)pr.push(top)}
+ pr.sort((a,b)=>b.q-a.q);
+ const team=(ok,leg)=>{let best=null;const cand=Object.keys(J).filter(o=>o!==id&&!NOPT.includes(o)&&ok(J[o]));
+  const order=SC.map((s,i)=>i).sort((a,b)=>gain[b]*Math.log10(one[b])-gain[a]*Math.log10(one[a]));
+  const pick=[...new Set([...order.slice(0,6),...pr.slice(0,6).map(p=>p.s)])];
+  for(const i of pick){let beam=[{t:[id],v:one[i]}];for(let n=0;n<4;n++){const nx=new Map();for(const b of beam)for(const o of cand)if(!b.t.includes(o)){const t=[...b.t,o],k=t.slice().sort().join();if(!nx.has(k))nx.set(k,{t,v:sval(t,SC[i])})}beam=[...nx.values()].sort((a,b)=>b.v-a.v).slice(0,5)}
+   const b=beam[0];if(!b)continue;const wo=sval(b.t.filter(x=>x!==id),SC[i]);if(b.v<wo*1.05)continue;const fit=Math.log10(b.v)+2*Math.log10(b.v/wo);if(!best||fit>best.fit)best={t:b.t,v:b.v,s:i,fit}}
+  if(best){const s=SC[best.s],H=[...s.p,...s.h],g=G();g.disc=best.t.includes('mystic')?0:3;const r=solve(H,ord(best.t.map(mk0)),g);best.jk=r.jk;best.b=r.b;best.h=H;best.disc=g.disc}return best};
+ return{id,pr,link:near(id),easy:team(d=>d.rar<3),max:team(d=>d.rar<4)}}
+const $=i=>document.getElementById(i),RN={14:'A',13:'K',12:'Q',11:'J'},SY={S:'♠',H:'♥',C:'♣',D:'♦'},CL={S:'',H:'h',C:'cl',D:'d'};
+const EN={'':'ธรรมดา',bonus:'Bonus +30',mult:'Mult +4',wild:'Wild',glass:'Glass X2',steel:'Steel X1.5',stone:'Stone',lucky:'Lucky',gold:'Gold'},ED={'':'ไม่มี',foil:'Foil +50',holo:'Holo +10',poly:'Poly X1.5'},RA=['','Common','Uncommon','Rare','Legendary'];
+const mk=(id,ed='')=>({id,ed,v:J[id].v,st:J[id].st,rt:J[id].rt}),clone=x=>JSON.parse(JSON.stringify(x));
+const load=p=>({hand:p.c().map(x=>({...x})),jk:p.j.map(a=>mk(...a)),g:{lv:{...p.lv},money:10,disc:3,last:false,deck:40,slots:5}});
+let S0=load(PRE[1]),sel=-1,su='S',undo=null,tick=0,B=null,note='';
+const ok=s=>s&&Array.isArray(s.hand)&&s.hand.length<11&&s.hand.every(x=>x&&x.r>=2&&x.r<15&&SY[x.s])&&Array.isArray(s.jk)&&s.jk.every(j=>j&&J[j.id])&&s.g&&s.g.lv;
+try{const s=JSON.parse(localStorage.getItem('combo1'));if(ok(s))S0=s}catch(e){}
+const hot=window.claude?.hot?.data;if(ok(hot))S0=hot;
+window.claude?.hot?.snapshot?.(()=>S0);
+const fmt=n=>n<1e6?Math.floor(n).toLocaleString('en'):n<1e12?(n<1e9?(n/1e6).toFixed(2)+' ล้าน':Math.floor(n/1e6).toLocaleString('en')+' ล้าน'):n.toExponential(2).replace('e+',' × 10^');
+const sm=n=>n>=1e9?n.toExponential(2).replace('e+','e'):(+n.toFixed(1)).toLocaleString('en');
+const nm=x=>x.e==='stone'?'Stone':(RN[x.r]||x.r)+SY[x.s],esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const opt=(o,v)=>Object.entries(o).map(([k,t])=>`<option value="${k}"${String(v)===k?' selected':''}>${t}</option>`).join('');
+const num=(v,a,b)=>Math.min(b,Math.max(a,Number(v)||0));
+const RKS=Object.fromEntries([...Array(13)].map((_,i)=>[i+2,RN[i+2]||i+2]));
+function change(f,m=''){undo=clone(S0);f();note=m;draw()}
+function draw(){
+  try{localStorage.setItem('combo1',JSON.stringify(S0))}catch(e){}
+  if(sel>=S0.hand.length)sel=-1;
+  B=S0.hand.length?best(S0.hand,S0.jk,S0.g):null;const s=B?B.s:0;
+  $('lead').textContent='ใส่ไพ่และโจ๊กเกอร์ที่มี แล้วดูว่าควรลงใบไหนและได้กี่แต้ม';
+  $('tot').textContent=fmt(s);$('ch').textContent=B?sm(B.chips):0;$('mu').textContent=B?sm(B.mult):0;$('ty').textContent=B?`${HB[B.t][1]} (${HB[B.t][2]})`:'ยังไม่มีไพ่ในมือ';
+  $('pb').style.width=Math.min(100,s>1?Math.log10(s)/6*100:0)+'%';
+  $('gap').textContent=!B?'เลือกไพ่ด้านล่างเพื่อเริ่ม':s>=1e6?'ถึงหลักล้านแล้ว':`ต้องแรงขึ้นอีก ${(1e6/s).toLocaleString('en',{maximumFractionDigits:1})} เท่าถึงจะครบล้าน`;
+  $('ord').textContent=B?B.play.map(nm).join(' '):'-';
+  $('hand').innerHTML=S0.hand.map((x,i)=>`<button class="pc ${CL[x.s]}${B&&B.play.includes(x)?' on':''}${i===sel?' sel':''}" data-c="${i}" aria-label="แก้ไข ${nm(x)}"><span class="rank">${nm(x)}</span><small>${[x.e&&EN[x.e].split(' ')[0],x.ed&&ED[x.ed].split(' ')[0],x.seal&&'ตราแดง'].filter(Boolean).join('<br>')}</small></button>`).join('');
+  const x=S0.hand[sel];$('ed').hidden=!x;
+  if(x)$('ed').innerHTML=`<div class="row"><b>${nm(x)}</b><label>เสริมพลัง <select id="e-e">${opt(EN,x.e)}</select></label><label>เอดิชัน <select id="e-ed">${opt(ED,x.ed)}</select></label><label><input type="checkbox" id="e-seal"${x.seal?' checked':''}> ตราแดง</label><button id="e-del">ลบใบนี้</button><button id="e-x">ปิด</button></div>`;
+  $('suits').innerHTML='SHCD'.split('').map(k=>`<button class="s" data-s="${k}" aria-pressed="${k===su}" aria-label="ดอก ${SY[k]}">${SY[k]}</button>`).join('');
+  $('pick').innerHTML=[14,13,12,11,10,9,8,7,6,5,4,3,2].map(r=>`<button data-r="${r}"${S0.hand.length>9?' disabled':''} aria-label="เพิ่ม ${RN[r]||r}${SY[su]}">${RN[r]||r}${SY[su]}</button>`).join('');
+  $('undo').hidden=!undo;$('msg').textContent=note;$('slots').value=S0.g.slots;
+  $('jk').innerHTML=S0.jk.map((j,i)=>{const d=J[j.id];return `<div class="j"><div class="nmj">${th(j.id)}<div><b>${d.name}</b><div class="dim">${d.desc}</div></div></div><div class="mv row"><button data-m="${i},-1"${i?'':' disabled'} aria-label="เลื่อน ${d.name} ไปซ้าย">←</button><button data-m="${i},1"${i<S0.jk.length-1?'':' disabled'} aria-label="เลื่อน ${d.name} ไปขวา">→</button></div><div class="row"><select data-e="${i}" aria-label="เอดิชันของ ${d.name}">${opt({...ED,'':'ไม่มีเอดิชัน'},j.ed)}</select>${d.v!=null?`<label>ค่าตอนนี้ ${d.k==='x'?'X':'+'}<input type="number" step="any" data-v="${i}" id="v${i}" value="${esc(j.v)}"></label>`:''}${d.rt?`<select data-rt="${i}" aria-label="แต้มไพ่">${opt(RKS,j.rt)}</select>`:''}${d.st?`<select data-st="${i}" aria-label="ดอก">${opt(SY,j.st)}</select>`:''}<button data-d="${i}">ลบ</button></div></div>`}).join('')||'<p class="dim">ยังไม่มีโจ๊กเกอร์ เลือกจากรายการด้านล่าง</p>';
+  $('st').innerHTML=[['money','เงิน $',0,9999],['disc','ทิ้งที่เหลือ',0,20],['deck','ไพ่ในสำรับ',0,200]].map(([k,t,a,b])=>`<label>${t} <input type="number" id="g-${k}" min="${a}" max="${b}" value="${S0.g[k]}"></label>`).join('')+`<label><input type="checkbox" id="g-last"${S0.g.last?' checked':''}> มือสุดท้ายของรอบ</label>`;
+  $('lv').innerHTML=HANDS.map(h=>`<label for="l-${h[0]}"><span>${h[1]}<br><span class="dim">${h[2]}</span></span><input type="number" min="1" max="999" id="l-${h[0]}" value="${S0.g.lv[h[0]]||1}"></label>`).join('');
+  lib();advice();
+}
+function lib(){const q=$('q').value.trim().toLowerCase(),full=S0.jk.length>=S0.g.slots;
+  $('lib').innerHTML=(full?'<p class="dim">ช่องเต็มแล้ว ลบตัวเดิมหรือเพิ่มจำนวนช่องก่อน</p>':'')+(Object.values(J).filter(d=>(d.name+' '+d.desc).toLowerCase().includes(q)).map(d=>`<button data-a="${d.id}"${full?' disabled':''}>${th(d.id)}<span><b>${d.name}</b> <span class="dim">${RA[d.rar]}</span><br><span class="dim">${d.desc}</span></span></button>`).join('')||'<p class="dim">ไม่พบโจ๊กเกอร์ตัวนี้</p>')}
+let AL=[];
+function advice(){const id=++tick;if(!B){$('adv').innerHTML='';$('advn').textContent='ใส่ไพ่ในมือก่อน';return}
+  const free=S0.jk.length<S0.g.slots;$('advn').textContent='กำลังคำนวณ...';const it=advise(S0.hand,S0.jk,S0.g,$('leg').checked);let L=[];
+  const step=()=>{if(id!==tick)return;const t=performance.now();let r;do{r=it.next();if(r.value)L=r.value}while(!r.done&&performance.now()-t<14);
+    if(!r.done)return setTimeout(step,0);
+    AL=L.filter(x=>x.s>B.s).slice(0,8);$('advn').textContent=AL.length?(free?'ยังมีช่องว่าง เพิ่มตัวเหล่านี้แล้วแต้มขึ้นมากสุด':'ช่องเต็มแล้ว จึงแนะนำให้สลับตัวออก')+' ตัวที่มีเงื่อนไขคิดตอนที่เงื่อนไขครบ':'ไม่มีตัวไหนตัวเดียวที่ทำให้มือนี้แรงขึ้น ลองอัปเลเวลมือแทน';
+    $('adv').innerHTML=AL.map((a,i)=>{const d=J[a.id],q=a.s/B.s;return `<div class="r"><div><b>${d.name}</b> <span class="dim">${RA[d.rar]}</span></div><div class="num">${fmt(a.s)}</div><p class="dim">${d.desc}${d.v!=null?` คิดที่ ${d.k==='x'?'X':'+'}${d.v}`:''}<br>แรงขึ้น ${q>=1000?sm(q):q.toFixed(1)} เท่า${a.out?` แทน ${J[a.out].name}`:''}</p><button data-u="${i}">ลองใช้</button></div>`}).join('')};
+  setTimeout(step,60)}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.f){FJ=d.f;$('fq').value='';show();if(b.closest('#res'))$('res').scrollIntoView({block:'start'})}
+  else if(d.t){const t=FR[d.t];change(()=>{S0={hand:t.h.map(x=>({...x})),jk:clone(t.jk),g:{lv:{...LV},money:25,disc:t.disc,last:true,deck:40,slots:5}}});sel=-1;$('calc').scrollIntoView({block:'start'})}
+  else if(d.c!=null){sel=sel===+d.c?-1:+d.c;draw()}
+  else if(d.s){su=d.s;draw()}
+  else if(d.r)change(()=>S0.hand.push({r:+d.r,s:su,e:'',ed:'',seal:''}));
+  else if(d.m){const[i,k]=d.m.split(',').map(Number);change(()=>S0.jk.splice(i+k,0,S0.jk.splice(i,1)[0]))}
+  else if(d.d)change(()=>S0.jk.splice(+d.d,1));
+  else if(d.a){if(S0.jk.length<S0.g.slots)change(()=>S0.jk.push(mk(d.a)))}
+  else if(d.u){const a=AL[+d.u];if(a)change(()=>{S0.jk=clone(a.jk)},'ใส่ '+J[a.id].name+' และจัดลำดับให้แล้ว')}
+  else if(d.p){change(()=>{S0=load(PRE[+d.p])},'โหลดชุด '+PRE[+d.p].n+' แล้ว');sel=-1;$('calc').scrollIntoView({block:'start'})}
+  else if(b.id==='clr')change(()=>{S0.hand=[];sel=-1});
+  else if(b.id==='undo'){if(undo){S0=undo;undo=null;note='';draw()}}
+  else if(b.id==='sort'){if(!B)return;const was=B.s,r=solve(S0.hand,S0.jk,S0.g);change(()=>{S0.jk=r.jk},r.b.s>was?`จัดใหม่แล้ว จาก ${fmt(was)} เป็น ${fmt(r.b.s)}`:'ลำดับนี้ดีที่สุดอยู่แล้ว')}
+  else if(b.id==='e-del')change(()=>{S0.hand.splice(sel,1);sel=-1});
+  else if(b.id==='e-x'){sel=-1;draw()}
+});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset,x=S0.hand[sel];
+  if(t.id==='e-e')change(()=>x.e=t.value);else if(t.id==='e-ed')change(()=>x.ed=t.value);else if(t.id==='e-seal')change(()=>x.seal=t.checked?'red':'');
+  else if(d.e!=null)change(()=>S0.jk[d.e].ed=t.value);else if(d.v!=null)change(()=>S0.jk[d.v].v=num(t.value,0,1e6));
+  else if(d.st!=null)change(()=>S0.jk[d.st].st=t.value);else if(d.rt!=null)change(()=>S0.jk[d.rt].rt=+t.value);
+  else if(t.id==='slots')change(()=>S0.g.slots=Math.round(num(t.value,Math.max(1,S0.jk.length),12)));
+  else if(t.id==='g-last')change(()=>S0.g.last=t.checked);else if(t.id.startsWith('g-'))change(()=>S0.g[t.id.slice(2)]=Math.round(num(t.value,0,9999)));
+  else if(t.id.startsWith('l-'))change(()=>S0.g.lv[t.id.slice(2)]=Math.round(num(t.value,1,999)));
+  else if(t.id==='leg')advice()});
+$('q').addEventListener('input',lib);
+$('pre').innerHTML=PRE.map((p,i)=>{const s=load(p),r=best(s.hand,s.jk,s.g);return `<div class="r"><div><b>${p.n}</b> <span class="dim">${p.w}</span></div><div class="num">${fmt(r.s)}</div><p>${p.d}<br><span class="dim">${s.jk.map(j=>J[j.id].name).join(', ')}</span></p><button data-p="${i}">ลองชุดนี้</button></div>`}).join('');
+
+
+let ART=null;
+const key=n=>{n=n.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g,'');return{caino:'canio',selzer:'seltzer',ringmaster:'showman',gluttenousjoker:'gluttonousjoker'}[n]||n};
+function th(id,big){const d=ALL[id],a=ART&&ART.pos[key(d.name)];
+  if(a)return`<span class="th art${big?' big1':''}" style="background-position:${a[0]/9*100}% ${a[1]/(ART.rows-1)*100}%" aria-hidden="true"></span>`;
+  const v=(d.desc.match(/[X+]\d+(\.\d+)?|\$\d+/)||[''])[0],s=(d.desc.match(/[♠♥♣♦]/)||d.desc.match(/(?:^|\s)([AKQJ])(?=\s)/)||[])[0],w=d.id==='blue'||d.id==='brain'?'⧉':d.k==='t'?'↻':d.k==='r'?'✦':/ทาโรต์/.test(d.desc)?'☾':/ดาวเคราะห์/.test(d.desc)?'●':/หน้าคน/.test(d.desc)?'♛':/\$|เงิน/.test(d.desc)?'$':/เรียง/.test(d.desc)?'⋰':'◆';
+  return`<span class="th k${d.k}${big?' big1':''}" aria-hidden="true"><i>${(s||w).trim()}</i>${v}</span>`}
+async function unzip(f,want){const buf=async(a,b)=>new DataView(await f.slice(a,b).arrayBuffer()),t0=Math.max(0,f.size-66000),tail=await buf(t0,f.size);let e=-1;
+  for(let i=tail.byteLength-22;i>=0;i--)if(tail.getUint32(i,true)===0x06054b50){e=i;break}
+  if(e<0)throw Error('zip');const n=tail.getUint16(e+10,true),sz=tail.getUint32(e+12,true),of=t0+e-sz,sh=of-tail.getUint32(e+16,true),d=await buf(of,of+sz),T=new TextDecoder(),out={};
+  for(let i=0,p=0;i<n;i++){const m=d.getUint16(p+10,true),c=d.getUint32(p+20,true),nl=d.getUint16(p+28,true),x=d.getUint16(p+30,true),k=d.getUint16(p+32,true),lo=d.getUint32(p+42,true)+sh,name=T.decode(new Uint8Array(d.buffer,p+46,nl));p+=46+nl+x+k;
+    if(!want.includes(name))continue;const l=await buf(lo,lo+30),s=lo+30+l.getUint16(26,true)+l.getUint16(28,true),b=f.slice(s,s+c);out[name]=m===0?b:await new Response(b.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob()}
+  return out}
+const db=(mode,fn)=>new Promise((ok,no)=>{const q=indexedDB.open('combo-art',1);q.onupgradeneeded=()=>q.result.createObjectStore('a');q.onerror=()=>no(q.error);q.onsuccess=()=>{const t=q.result.transaction('a',mode),r=fn(t.objectStore('a'));t.oncomplete=()=>ok(r.result);t.onerror=()=>no(t.error)}});
+function setArt(a){ART=a;if(a)document.documentElement.style.setProperty('--atlas',`url("${a.url}")`);$('noart').hidden=!a;document.querySelector('.pickf').hidden=$('dh').hidden=!!a}
+async function readGame(f){const J1='resources/textures/1x/Jokers.png',J2='resources/textures/2x/Jokers.png',z=await unzip(f,['game.lua',J1,J2]),img=z[J2]||z[J1];if(!img||!z['game.lua'])throw Error('files');
+  const src=await z['game.lua'].text(),pos={},re=/j_\w+\s*=\s*\{[^\n]*?name\s*=\s*(["'])(.*?)\1[^\n]*?[^_]pos\s*=\s*\{\s*x\s*=\s*(\d+)\s*,\s*y\s*=\s*(\d+)/g;let m;while(m=re.exec(src))pos[key(m[2])]=[+m[3],+m[4]];
+  const url=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.replace(/^data:[^;,]*/,'data:image/png'));r.onerror=no;r.readAsDataURL(img)}),im=new Image();im.src=url;await im.decode();
+  return{url,pos,rows:Math.round(im.height/(im.width/10*95/71))}}
+async function useFile(f){if(!f)return;$('am').textContent='กำลังอ่านรูป...';
+  try{const a=await readGame(f),n=Object.values(ALL).filter(d=>a.pos[key(d.name)]).length;if(!n)throw Error('none');setArt(a);let kept=true;try{await db('readwrite',s=>s.put(a,'x'))}catch(x){kept=false}
+    $('am').textContent=`ใช้รูปจากเกมแล้ว ${n} จาก ${Object.keys(ALL).length} ใบ`+(kept?'':' (เบราว์เซอร์นี้ไม่ยอมจำไฟล์ ต้องเลือกใหม่ทุกครั้งที่เปิด)');show();draw()}
+  catch(x){$('am').textContent='อ่านไฟล์นี้ไม่ได้ ตรวจว่าเลือก Balatro.love และใช้เบราว์เซอร์รุ่นใหม่'}}
+$('lf').addEventListener('change',async e=>{await useFile(e.target.files[0]);e.target.value=''});
+addEventListener('dragover',e=>{if([...e.dataTransfer.types].includes('Files')){e.preventDefault();document.body.classList.add('drop')}});
+addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('drop')});
+addEventListener('drop',e=>{document.body.classList.remove('drop');if(e.dataTransfer.files.length){e.preventDefault();useFile(e.dataTransfer.files[0])}});
+$('noart').addEventListener('click',async()=>{setArt(null);try{await db('readwrite',s=>s.delete('x'))}catch(x){}$('am').textContent='กลับมาใช้ไอคอนแล้ว';show();draw()});
+$('cpy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('cmd').textContent);$('cpy').textContent='คัดลอกแล้ว'}catch(x){$('am').textContent='คัดลอกอัตโนมัติไม่ได้ ลากคลุมคำสั่งแล้วกด Cmd+C'}});
+let FJ='baron',FR=null;try{const x=localStorage.getItem('combo-pick');if(ALL[x])FJ=x}catch(e){}
+const POP=['baron','photo','blue','cav','fib','mime','tribe','duo','blood','glut','smiley','bull','holo','constel','vamp','hack','stencil','fourf','par','riff'];
+function chips(){const q=$('fq').value.trim().toLowerCase(),L=q?Object.values(ALL).filter(d=>(d.name+' '+d.desc).toLowerCase().includes(q)).sort((a,b)=>b.name.toLowerCase().includes(q)-a.name.toLowerCase().includes(q)):[...POP.map(i=>ALL[i]),...Object.values(ALL).filter(d=>!POP.includes(d.id)).sort((a,b)=>a.name.localeCompare(b.name))];
+  $('fl').innerHTML=L.map(d=>`<button data-f="${d.id}" aria-pressed="${d.id===FJ}">${th(d.id)}${d.name}</button>`).join('')||'<p>ไม่พบโจ๊กเกอร์ชื่อนี้ ลองพิมพ์ชื่ออังกฤษ</p>'}
+const COND={acro:'ต้องเป็นมือสุดท้ายของรอบ',dusk:'ต้องเป็นมือสุดท้ายของรอบ',sharp:'ต้องเคยลงมือนี้ในรอบเดียวกัน',driver:'ต้องมีไพ่เสริมพลัง 16 ใบ',mystic:'ต้องเหลือทิ้งไพ่ 0 ครั้ง'};
+const mini=(H,p)=>`<div class="mini">${p.map(x=>`<span class="${CL[x.s]}">${nm(x)}</span>`).join('')}${H.filter(x=>!p.includes(x)).map(x=>`<span class="hold ${CL[x.s]}">${nm(x)}</span>`).join('')}</div>`;
+function team(t,k,head,sub){if(!t)return'';const c=t.jk.filter(j=>COND[j.id]).map(j=>`${J[j.id].name}: ${COND[j.id]}`),mx=t.h.filter(x=>x.r===t.h[t.h.length-1].r);if(mx.length>4)c.unshift(`ต้องเพิ่ม ${RN[mx[0].r]} ในสำรับให้เกิน 4 ใบก่อน ถือ ${RN[mx[0].r]} น้อยกว่านี้แต้มจะลดลง`);
+  return `<div class="t"><h2>${head}</h2><p class="dim">${sub}</p><div class="num">${fmt(t.b.s)}</div><div>ลง <b>${HB[t.b.t][1]}</b> (${HB[t.b.t][2]})</div>${mini(t.h,t.b.play)}<ol class="crew">${t.jk.map(j=>`<li${j.id===FJ?' class="me"':''}>${th(j.id)}${J[j.id].name}</li>`).join('')}</ol>${c.length?`<p class="dim">${c.join('<br>')}</p>`:''}<button class="go" data-t="${k}">เปิดในเครื่องคำนวณ</button></div>`}
+function show(){try{localStorage.setItem('combo-pick',FJ)}catch(e){}chips();const d=ALL[FJ];$('ri').innerHTML=th(FJ,1);$('rn').textContent=d.name;$('rd').textContent=RA[d.rar]+' · '+d.desc;
+  FR=find(FJ);if(FR.max&&FR.easy&&FR.max.b.s<=FR.easy.b.s)FR.max=null;const seen=new Set(),L=[];
+  for(const l of FR.link)if(!l.bad&&!seen.has(l.id)){seen.add(l.id);L.push({id:l.id,t:l.t})}
+  const P=[];for(const p of FR.pr||[])if(!seen.has(p.id)&&p.id!=='blue'){seen.add(p.id);P.push({id:p.id,t:why(FJ,p.id),x:p.x,s:p.s})}
+  const M=[];for(let i=0;M.length<8&&(i<L.length||i<P.length);i++){if(P[i])M.push(P[i]);if(L[i]&&M.length<8)M.push(L[i])}
+  if(J[FJ]&&M.length<4&&J[FJ].k!=='r')for(const o of J[FJ].k==='x'?['gros','boots','stunt','half']:['cav','sharp','acro','gros'])if(M.length<5&&o!==FJ&&!seen.has(o)&&J[o].k!==J[FJ].k)M.push({id:o,t:why(FJ,o)+(COND[o]?' ('+COND[o]+')':'')});
+  const bl=(FR.pr||[]).find(p=>p.id==='blue');if(bl&&!M.some(m=>m.id==='blue'))M.push({id:'blue',t:why(FJ,'blue'),x:bl.x,s:bl.s});
+  $('rp').innerHTML=M.map(m=>`<div class="p">${th(m.id)}<div><b>${ALL[m.id].name}</b> <span class="dim">${RA[ALL[m.id].rar]}</span></div><p>${m.t}${m.x?`<br><span class="dim">แรงขึ้น ${m.x.toFixed(1)} เท่า เมื่อลง ${SC[m.s].n}</span>`:''}</p><button data-f="${m.id}" aria-label="ดูคู่ของ ${ALL[m.id].name}">ดูคู่ของใบนี้</button></div>`).join('')+FR.link.filter(l=>l.bad).map(l=>`<div class="p no">${th(l.id)}<div><b>${ALL[l.id].name}</b> <span class="dim">ควรเลี่ยง</span></div><p>${l.t}</p></div>`).join('');
+  const same=FR.easy&&FR.max&&FR.easy.t.slice().sort().join()===FR.max.t.slice().sort().join();
+  $('rt').innerHTML=(team(FR.easy,'easy','ทีมที่หาง่าย','ใช้แค่ระดับ Common และ Uncommon')+(same||!FR.max?'':team(FR.max,'max','ทีมที่แรงสุด','รวมระดับ Rare')))||`<div class="t"><h2>${U[FJ]?'ใบนี้ไม่เพิ่มแต้มโดยตรง':'ใบนี้เหมาะตอนมีโจ๊กเกอร์น้อย'}</h2><p>${U[FJ]?'ใช้เป็นตัวเสริมเรื่องเงิน การ์ด หรือสำรับ วางคู่กับใบทางซ้าย แล้วเก็บช่องที่เหลือไว้ให้ตัวทำแต้ม':'ยิ่งช่องว่างเยอะยิ่งคูณแรง ใช้คู่กับตัวแรงๆ 1 ถึง 2 ใบ แล้วค่อยเปลี่ยนออกเมื่อช่องเริ่มเต็ม'}</p></div>`;
+  if(FR.easy||FR.max)$('rt').insertAdjacentHTML('beforeend','<p class="dim">แต้มคิดจากมือเลเวล 5 กับไพ่ธรรมดาที่ไม่มีพลังเสริม เงิน $25 ใบจางคือไพ่ที่ถือไว้ โจ๊กเกอร์ที่ค่าโตได้คิดจากค่ากลางๆ</p>')}
+$('fq').addEventListener('input',chips);
+show();draw();
+db('readonly',s=>s.get('x')).then(a=>{if(a&&a.url&&a.pos&&a.rows){setArt(a);show();draw()}}).catch(()=>{});
+}
+</script>
+
+</body>
+</html>

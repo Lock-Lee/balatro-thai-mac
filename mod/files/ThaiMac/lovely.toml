@@ -1,0 +1,218 @@
+[manifest]
+version = "1.0.0"
+dump_lua = true
+priority = 0
+
+[[patches]]
+[patches.copy]
+target = "game.lua"
+position = "append"
+sources = ["thai.lua"]
+
+[[patches]]
+[patches.pattern]
+target = "functions/UI_definitions.lua"
+pattern = '''local discard_button = {n=G.UIT.C, config={id = 'discard_button',align = "tm", padding = 0.3, r = 0.1, minw = 2.5, minh = button_height, hover = true, colour = G.C.RED, button = "discard_cards_from_highlighted", one_press = true, shadow = true, func = 'can_discard'}, nodes={'''
+position = "at"
+payload = '''local discard_button = {n=G.UIT.C, config={id = 'discard_button',align = ((G.SETTINGS.language == 'th_TH') and "cm" or "tm"), padding = 0.3, r = 0.1, minw = 2.5, minh = button_height, hover = true, colour = G.C.RED, button = "discard_cards_from_highlighted", one_press = true, shadow = true, func = 'can_discard'}, nodes={'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = "functions/UI_definitions.lua"
+pattern = '''{n=G.UIT.R,config={align = "tm",padding = 0.2, minh = 1.2, minw = 1.8, r=0.15,colour = G.C.GREY, one_press = true, button = 'skip_booster', hover = true,shadow = true, func = 'can_skip_booster'}, nodes = {'''
+position = "at"
+payload = '''{n=G.UIT.R,config={align = ((G.SETTINGS.language == 'th_TH') and "cm" or "tm"),padding = 0.2, minh = 1.2, minw = 1.8, r=0.15,colour = G.C.GREY, one_press = true, button = 'skip_booster', hover = true,shadow = true, func = 'can_skip_booster'}, nodes = {'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = "functions/UI_definitions.lua"
+pattern = '''{n=G.UIT.T, config={text = localize('k_round'), scale = 0.42, colour = G.C.UI.TEXT_LIGHT, shadow = true}}'''
+position = "at"
+payload = '''{n=G.UIT.T, config={text = ((G.SETTINGS.language == 'th_TH') and "แต้ม" or localize('k_round')), scale = ((G.SETTINGS.language == 'th_TH') and 0.3 or 0.42), colour = G.C.UI.TEXT_LIGHT, shadow = true}}'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = "functions/UI_definitions.lua"
+pattern = '''{n=G.UIT.T, config={text =localize('k_lower_score'), scale = 0.42, colour = G.C.UI.TEXT_LIGHT, shadow = true}}'''
+position = "at"
+payload = '''{n=G.UIT.T, config={text =((G.SETTINGS.language == 'th_TH') and "รอบ" or localize('k_lower_score')), scale = ((G.SETTINGS.language == 'th_TH') and 0.3 or 0.42), colour = G.C.UI.TEXT_LIGHT, shadow = true}}'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = "functions/UI_definitions.lua"
+pattern = '''{n=G.UIT.R, config={align = "cm", maxw = 1.3}, nodes={'''
+position = "at"
+payload = '''{n=G.UIT.R, config={align = "cm", maxw = ((G.SETTINGS.language == 'th_TH') and 2 or 1.3)}, nodes={'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = "cardarea.lua"
+pattern = '''{n=G.UIT.T, config={text = localize('k_deck'), scale = 0.38, colour = G.C.WHITE, shadow = true}}'''
+position = "at"
+payload = '''{n=G.UIT.T, config={text = ((G.SETTINGS.language == 'th_TH') and "สำรับ" or localize('k_deck')), scale = 0.38, colour = G.C.WHITE, shadow = true}}'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = "cardarea.lua"
+pattern = '''config = { align = 'cl', offset = {x=-0.5,y=0.1}, major = self, parent = self}'''
+position = "at"
+payload = '''config = { align = ((G.SETTINGS.language == 'th_TH') and 'bl' or 'cl'), offset = {x=((G.SETTINGS.language == 'th_TH') and -10.78 or -0.5),y=((G.SETTINGS.language == 'th_TH') and -1.45 or 0.1)}, major = self, parent = self}'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = "functions/button_callbacks.lua"
+pattern = '''elseif G.SETTINGS.language ~= 'en-us' then'''
+position = "at"
+payload = '''elseif G.SETTINGS.language ~= 'en-us' and G.SETTINGS.language ~= 'th_TH' then'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = "cardarea.lua"
+pattern = '''{n=G.UIT.T, config={text = 'DEFEAT', scale = 0.6, colour = G.C.WHITE}}'''
+position = "at"
+payload = '''{n=G.UIT.T, config={text = ((G.SETTINGS.language == 'th_TH') and 'เอาชนะ' or 'DEFEAT'), scale = 0.6, colour = G.C.WHITE}}'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = "cardarea.lua"
+pattern = '''{n=G.UIT.T, config={text = 'BOSS BLIND', scale = 0.4, colour = G.C.WHITE}}'''
+position = "at"
+payload = '''{n=G.UIT.T, config={text = ((G.SETTINGS.language == 'th_TH') and 'บอส' or 'BOSS BLIND'), scale = 0.4, colour = G.C.WHITE}}'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = "cardarea.lua"
+pattern = '''{n=G.UIT.T, config={text = 'TO RESTOCK', scale = 0.4, colour = G.C.WHITE}}'''
+position = "at"
+payload = '''{n=G.UIT.T, config={text = ((G.SETTINGS.language == 'th_TH') and 'เพือรับของใหม่' or 'TO RESTOCK'), scale = 0.4, colour = G.C.WHITE}}'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = "functions/UI_definitions.lua"
+pattern = '''{n=G.UIT.O, config={object = DynaText({string = {{ref_table = G.GAME.current_round, ref_value = 'hands_left'}}, font = G.LANGUAGES['en-us'].font, colours = {G.C.BLUE},shadow = true, rotate = true, scale = 2*scale}),id = 'hand_UI_count'}},'''
+position = "at"
+payload = '''{n=G.UIT.O, config={object = DynaText({string = {{ref_table = G.GAME.current_round, ref_value = 'hands_left'}}, font = ((G.SETTINGS.language == 'th_TH') and G.LANGUAGES['th_TH'].font or G.LANGUAGES['en-us'].font), colours = {G.C.BLUE},shadow = true, rotate = true, scale = 2*scale}),id = 'hand_UI_count'}},'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = "functions/UI_definitions.lua"
+pattern = '''{n=G.UIT.O, config={object = DynaText({string = {{ref_table = G.GAME.current_round, ref_value = 'discards_left'}}, font = G.LANGUAGES['en-us'].font, colours = {G.C.RED},shadow = true, rotate = true, scale = 2*scale}),id = 'discard_UI_count'}},'''
+position = "at"
+payload = '''{n=G.UIT.O, config={object = DynaText({string = {{ref_table = G.GAME.current_round, ref_value = 'discards_left'}}, font = ((G.SETTINGS.language == 'th_TH') and G.LANGUAGES['th_TH'].font or G.LANGUAGES['en-us'].font), colours = {G.C.RED},shadow = true, rotate = true, scale = 2*scale}),id = 'discard_UI_count'}},'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = "functions/UI_definitions.lua"
+pattern = '''{n=G.UIT.O, config={object = DynaText({string = {{ref_table = G.GAME, ref_value = 'dollars', prefix = localize('$')}}, maxw = 1.35, colours = {G.C.MONEY}, font = G.LANGUAGES['en-us'].font, shadow = true,spacing = 2, bump = true, scale = 2.2*scale}), id = 'dollar_text_UI'}}'''
+position = "at"
+payload = '''{n=G.UIT.O, config={object = DynaText({string = {{ref_table = G.GAME, ref_value = 'dollars', prefix = localize('$')}}, maxw = ((G.SETTINGS.language == 'th_TH') and 1.8 or 1.35), colours = {G.C.MONEY}, font = ((G.SETTINGS.language == 'th_TH') and G.LANGUAGES['th_TH'].font or G.LANGUAGES['en-us'].font), shadow = true,spacing = 2, bump = true, scale = 2.2*scale}), id = 'dollar_text_UI'}}'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = "functions/UI_definitions.lua"
+pattern = '''{n=G.UIT.O, config={object = DynaText({string = {{ref_table = G.GAME.round_resets, ref_value = 'ante'}}, colours = {G.C.IMPORTANT},shadow = true, font = G.LANGUAGES['en-us'].font, scale = 2*scale}),id = 'ante_UI_count'}},'''
+position = "at"
+payload = '''{n=G.UIT.O, config={object = DynaText({string = {{ref_table = G.GAME.round_resets, ref_value = 'ante'}}, colours = {G.C.IMPORTANT},shadow = true, font = ((G.SETTINGS.language == 'th_TH') and G.LANGUAGES['th_TH'].font or G.LANGUAGES['en-us'].font), scale = 2*scale}),id = 'ante_UI_count'}},'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = "tag.lua"
+pattern = '''handname= self.ability.orbital_hand,'''
+position = "at"
+payload = '''handname = (G.SETTINGS.language == 'th_TH') and localize(self.ability.orbital_hand, "poker_hands") or self.ability.orbital_hand,'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = "functions/UI_definitions.lua"
+pattern = '''label = localize('Spades', 'suits_plural'),'''
+position = "at"
+payload = '''label = ((G.SETTINGS.language == 'th_TH') and localize('Spades', 'suits_singular') or localize('Spades', 'suits_plural')),'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = "functions/UI_definitions.lua"
+pattern = '''label = localize('Hearts', 'suits_plural'),'''
+position = "at"
+payload = '''label = ((G.SETTINGS.language == 'th_TH') and localize('Hearts', 'suits_singular') or localize('Hearts', 'suits_plural')),'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = "functions/UI_definitions.lua"
+pattern = '''label = localize('Clubs', 'suits_plural'),'''
+position = "at"
+payload = '''label = ((G.SETTINGS.language == 'th_TH') and localize('Clubs', 'suits_singular') or localize('Clubs', 'suits_plural')),'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = "functions/UI_definitions.lua"
+pattern = '''label = localize('Diamonds', 'suits_plural'),'''
+position = "at"
+payload = '''label = ((G.SETTINGS.language == 'th_TH') and localize('Diamonds', 'suits_singular') or localize('Diamonds', 'suits_plural')),'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = "functions/UI_definitions.lua"
+pattern = '''{n=G.UIT.O, config={id = 'hand_name', func = 'hand_text_UI_set',object = DynaText({string = {{ref_table = G.GAME.current_round.current_hand, ref_value = "handname_text"}}, colours = {G.C.UI.TEXT_LIGHT}, shadow = true, float = true, scale = scale*1.4})}},'''
+position = "at"
+payload = '''{n=G.UIT.O, config={id = 'hand_name', func = 'hand_text_UI_set',object = DynaText({string = {{ref_table = G.GAME.current_round.current_hand, ref_value = "handname_text"}}, colours = {G.C.UI.TEXT_LIGHT}, shadow = true, float = true, scale = ((G.SETTINGS.language == 'th_TH') and scale*1.4 or scale*1.4)})}},'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = "functions/UI_definitions.lua"
+pattern = '''button_contents = {n=G.UIT.T, config={text = localize('b_use'),colour = G.C.WHITE, scale = 0.5}}'''
+position = "at"
+payload = '''button_contents = {n=G.UIT.T, config={text = localize('b_use'),colour = G.C.WHITE, scale = ((G.SETTINGS.language == 'th_TH') and 0.4 or 0.5)}}'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = "functions/UI_definitions.lua"
+pattern = '''button_contents = {n=G.UIT.T, config={text = localize('b_buy'),colour = G.C.WHITE, scale = 0.5}}'''
+position = "at"
+payload = '''button_contents = {n=G.UIT.T, config={text = localize('b_buy'),colour = G.C.WHITE, scale = ((G.SETTINGS.language == 'th_TH') and 0.4 or 0.5)}}'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = "functions/UI_definitions.lua"
+pattern = '''{n=G.UIT.T, config={ref_table = G.GAME.blind.loc_debuff_lines, ref_value = 1, scale = scale*0.9, colour = G.C.UI.TEXT_LIGHT, id = 'HUD_blind_debuff_1', func = 'HUD_blind_debuff'}}'''
+position = "at"
+payload = '''{n=G.UIT.T, config={ref_table = G.GAME.blind.loc_debuff_lines, ref_value = 1, scale = ((G.SETTINGS.language == 'th_TH') and scale*0.8 or scale*0.9), colour = G.C.UI.TEXT_LIGHT, id = 'HUD_blind_debuff_1', func = 'HUD_blind_debuff'}}'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = "functions/UI_definitions.lua"
+pattern = '''{n=G.UIT.T, config={ref_table = G.GAME.blind.loc_debuff_lines, ref_value = 2, scale = scale*0.9, colour = G.C.UI.TEXT_LIGHT, id = 'HUD_blind_debuff_1', func = 'HUD_blind_debuff'}}'''
+position = "at"
+payload = '''{n=G.UIT.T, config={ref_table = G.GAME.blind.loc_debuff_lines, ref_value = 2, scale = ((G.SETTINGS.language == 'th_TH') and scale*0.8 or scale*0.9), colour = G.C.UI.TEXT_LIGHT, id = 'HUD_blind_debuff_1', func = 'HUD_blind_debuff'}}'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = "functions/state_events.lua"
+pattern = '''play_area_status_text("Not Allowed!")--localize('k_not_allowed_ex'), true)'''
+position = "at"
+payload = '''play_area_status_text((G.SETTINGS.language == 'th_TH') and "ใช้ไม่ได้!" or "Not Allowed!")'''
+match_indent = true
