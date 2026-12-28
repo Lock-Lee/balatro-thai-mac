@@ -2,7 +2,7 @@
 # Balatro Thai: installs the mod on first run, then starts the game with it.
 #   launch                 normal double-click
 #   launch --install-only  install without questions and without starting the game
-VERSION=1.1.1
+VERSION=1.1.2
 RES="$(cd "$(dirname "$0")/../Resources" && pwd)"
 GAME="${BALATRO_DIR:-$HOME/Library/Application Support/Steam/steamapps/common/Balatro}"
 DATA="$HOME/Library/Application Support/Balatro"
@@ -50,13 +50,14 @@ install_mod() {
 if pgrep -f "Balatro.app/Contents/MacOS/love" >/dev/null; then stop "Balatro เปิดอยู่แล้ว ปิดเกมก่อน แล้วเปิดแอปนี้อีกครั้ง"; fi
 
 if [ "$(cat "$OWN/version" 2>/dev/null)" != "$VERSION" ] || [ ! -f "$GAME/liblovely.dylib" ] || [ ! -f "$DATA/Mods/ThaiMac/th_TH.lua" ]; then
-  say "ติดตั้งภาษาไทยให้ Balatro ไหม
+  FIRST=""; [ -f "$OWN/version" ] || FIRST=1   # updates install without asking again
+  [ -z "$FIRST" ] || say "ติดตั้งภาษาไทยให้ Balatro ไหม
 
 แอปจะสำรองเซฟให้ก่อน แล้วดาวน์โหลดตัวโหลดมอด Lovely (ประมาณ 2 MB) จาก GitHub" "ยกเลิก" "ติดตั้ง" || exit 0
   install_mod; r=$?
   [ $r = 2 ] && stop "ดาวน์โหลด Lovely ไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วเปิดแอปนี้อีกครั้ง"
   [ $r = 0 ] || stop "ติดตั้งไม่สำเร็จ เปิดแอปนี้อีกครั้ง"
-  say "ติดตั้งเสร็จแล้ว
+  [ -z "$FIRST" ] || say "ติดตั้งเสร็จแล้ว
 
 เกมจะเป็นภาษาไทยทันที ครั้งต่อไปเปิด Balatro Thai แล้วเข้าเกมเลย" "ไว้ก่อน" "เข้าเกม" || exit 0
 fi
