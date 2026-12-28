@@ -4,8 +4,8 @@
 <key>CFBundleName</key><string>Balatro Thai</string>
 <key>CFBundleDisplayName</key><string>Balatro Thai</string>
 <key>CFBundleIdentifier</key><string>io.github.lock-lee.balatro-thai</string>
-<key>CFBundleVersion</key><string>1.1.0</string>
-<key>CFBundleShortVersionString</key><string>1.1.0</string>
+<key>CFBundleVersion</key><string>1.1.1</string>
+<key>CFBundleShortVersionString</key><string>1.1.1</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleExecutable</key><string>launch</string>
 <key>CFBundleIconFile</key><string>AppIcon</string>

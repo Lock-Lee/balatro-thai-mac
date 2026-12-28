@@ -16,7 +16,7 @@
 
 1. โหลด [Balatro-Thai.dmg](https://lock-lee.github.io/balatro-thai-mac/Balatro-Thai.dmg) แล้วลาก **Balatro Thai** ใส่ Applications
 2. เปิด **Balatro Thai** แล้วกด "ติดตั้ง" แอปจะสำรองเซฟและติดตั้งมอดให้เอง
-3. ในเกมกดปุ่มภาษามุมขวาล่าง เลือก **ไทย** (ทำครั้งเดียว)
+3. เกมจะเปิดเป็นภาษาไทยทันที
 
 แอปนี้ไม่ได้ลงทะเบียนกับ Apple ถ้า Mac ไม่ยอมให้เปิด ไปที่ **System Settings > Privacy & Security** เลื่อนลงล่าง กด **Open Anyway** แล้วเปิดใหม่
 

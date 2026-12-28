@@ -2,7 +2,7 @@
 # Balatro Thai: installs the mod on first run, then starts the game with it.
 #   launch                 normal double-click
 #   launch --install-only  install without questions and without starting the game
-VERSION=1.1.0
+VERSION=1.1.1
 RES="$(cd "$(dirname "$0")/../Resources" && pwd)"
 GAME="${BALATRO_DIR:-$HOME/Library/Application Support/Steam/steamapps/common/Balatro}"
 DATA="$HOME/Library/Application Support/Balatro"
@@ -38,18 +38,18 @@ install_mod() {
       tar xzf "$tmp/l.tgz" -C "$tmp" && cp "$tmp/liblovely.dylib" "$GAME/" || { rm -rf "$tmp"; return 2; }
     rm -rf "$tmp"
   fi
-  mkdir -p "$DATA/Mods/ThaiMac" "$DATA/localization" "$DATA/resources/fonts" &&
+  mkdir -p "$DATA/Mods/ThaiMac" &&
     cp "$RES/files/ThaiMac/"* "$DATA/Mods/ThaiMac/" &&
-    cp "$RES/files/localization/th_TH.lua" "$DATA/localization/" &&
-    cp "$RES/files/resources/fonts/ThaiUI.ttf" "$DATA/resources/fonts/" || return 1
-  rm -f "$DATA/resources/fonts/ThemPixels9x16mix.ttf"
+    cp "$RES/files/localization/th_TH.lua" "$RES/files/resources/fonts/ThaiUI.ttf" "$DATA/Mods/ThaiMac/" || return 1
+  # places used by earlier versions, which broke the game when opened without the mod
+  rm -f "$DATA/localization/th_TH.lua" "$DATA/resources/fonts/ThaiUI.ttf" "$DATA/resources/fonts/ThemPixels9x16mix.ttf"
   echo "$VERSION" > "$OWN/version"
 }
 
 [ -d "$GAME/Balatro.app" ] || stop "ไม่พบเกม Balatro ของ Steam ในเครื่องนี้ ติดตั้งเกมใน Steam ก่อน แล้วเปิดแอปนี้อีกครั้ง"
 if pgrep -f "Balatro.app/Contents/MacOS/love" >/dev/null; then stop "Balatro เปิดอยู่แล้ว ปิดเกมก่อน แล้วเปิดแอปนี้อีกครั้ง"; fi
 
-if [ "$(cat "$OWN/version" 2>/dev/null)" != "$VERSION" ] || [ ! -f "$GAME/liblovely.dylib" ] || [ ! -f "$DATA/localization/th_TH.lua" ]; then
+if [ "$(cat "$OWN/version" 2>/dev/null)" != "$VERSION" ] || [ ! -f "$GAME/liblovely.dylib" ] || [ ! -f "$DATA/Mods/ThaiMac/th_TH.lua" ]; then
   say "ติดตั้งภาษาไทยให้ Balatro ไหม
 
 แอปจะสำรองเซฟให้ก่อน แล้วดาวน์โหลดตัวโหลดมอด Lovely (ประมาณ 2 MB) จาก GitHub" "ยกเลิก" "ติดตั้ง" || exit 0
@@ -58,7 +58,7 @@ if [ "$(cat "$OWN/version" 2>/dev/null)" != "$VERSION" ] || [ ! -f "$GAME/liblov
   [ $r = 0 ] || stop "ติดตั้งไม่สำเร็จ เปิดแอปนี้อีกครั้ง"
   say "ติดตั้งเสร็จแล้ว
 
-เข้าเกมแล้วกดปุ่มภาษามุมขวาล่าง เลือก ไทย (ทำครั้งเดียว)" "ไว้ก่อน" "เข้าเกม" || exit 0
+เกมจะเป็นภาษาไทยทันที ครั้งต่อไปเปิด Balatro Thai แล้วเข้าเกมเลย" "ไว้ก่อน" "เข้าเกม" || exit 0
 fi
 
 # use the icon from the player's own copy of the game
