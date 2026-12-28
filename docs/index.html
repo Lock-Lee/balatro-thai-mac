@@ -89,7 +89,7 @@ button{cursor:pointer}button:hover{border-color:var(--gold)}button:disabled{opac
 <div class="hd"><span id="ri"></span><div><h2 class="jn" id="rn"></h2><p id="rd"></p></div></div>
 <div class="two" style="margin-top:22px"><section><h2>คู่ที่เข้ากันที่สุด</h2><div id="rp"></div></section><section><div id="rt"></div></section></div>
 </div></div>
-<div class="band" id="cards"><div class="in"><h2>ไพ่พิเศษทั้งหมด</h2><p>ไพ่ในมือเสริมได้ 3 อย่างพร้อมกัน คือไพ่เสริมพลัง 1 แบบ เอดิชัน 1 แบบ และตราประทับ 1 อัน</p><div id="kg"></div></div></div>
+<div class="band" id="cards"><div class="in"><h2>ไพ่พิเศษทั้งหมด</h2><p>ไพ่ในมือเสริมได้ 3 อย่างพร้อมกัน คือไพ่เสริมพลัง 1 แบบ เอดิชัน 1 แบบ และตราประทับ 1 อัน</p><div id="need" class="row" style="margin:14px 0"><label class="go pickf" for="lf">เลือกไฟล์ Balatro.love เพื่อเปลี่ยนเป็นรูปไพ่จากเกม</label></div><div id="kg"></div></div></div>
 <div class="band score" id="calc"><div class="in">
 <h2>เครื่องคำนวณแต้ม</h2>
 <p class="dim" id="lead"></p>
@@ -436,7 +436,7 @@ async function unzip(f,want){const buf=async(a,b)=>new DataView(await f.slice(a,
     if(!want.includes(name))continue;const l=await buf(lo,lo+30),s=lo+30+l.getUint16(26,true)+l.getUint16(28,true),b=f.slice(s,s+c);out[name]=m===0?b:await new Response(b.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob()}
   return out}
 const db=(mode,fn)=>new Promise((ok,no)=>{const q=indexedDB.open('combo-art',1);q.onupgradeneeded=()=>q.result.createObjectStore('a');q.onerror=()=>no(q.error);q.onsuccess=()=>{const t=q.result.transaction('a',mode),r=fn(t.objectStore('a'));t.oncomplete=()=>ok(r.result);t.onerror=()=>no(t.error)}});
-function setArt(a){ART=a;if(a)for(const[k,u]of[['--atlas',a.url],['--deck',a.deck],['--enh',a.enh]])if(u)document.documentElement.style.setProperty(k,`url("${u}")`);$('noart').hidden=!a;document.querySelector('.pickf').hidden=$('dh').hidden=!!(a&&a.v>1);if(a&&!(a.v>1))$('am').textContent='เว็บอัปเดตรูปแล้ว เลือกไฟล์ Balatro.love อีกครั้งเพื่อให้รูปครบ'}
+function setArt(a){ART=a;if(a)for(const[k,u]of[['--atlas',a.url],['--deck',a.deck],['--enh',a.enh]])if(u)document.documentElement.style.setProperty(k,`url("${u}")`);$('noart').hidden=!a;document.querySelector('.pickf').hidden=$('dh').hidden=$('need').hidden=!!(a&&a.v>1);if(a&&!(a.v>1))$('am').textContent='เว็บอัปเดตรูปแล้ว เลือกไฟล์ Balatro.love อีกครั้งเพื่อให้รูปครบ'}
 async function readGame(f){const T='resources/textures/',nm2=n=>[T+'2x/'+n+'.png',T+'1x/'+n+'.png'],z=await unzip(f,['game.lua',...nm2('Jokers'),...nm2('8BitDeck'),...nm2('Enhancers')]),get=n=>z[nm2(n)[0]]||z[nm2(n)[1]],img=get('Jokers');if(!img||!z['game.lua'])throw Error('files');
   const src=await z['game.lua'].text(),pos={},re=/j_\w+\s*=\s*\{[^\n]*?name\s*=\s*(["'])(.*?)\1[^\n]*?[^_]pos\s*=\s*\{\s*x\s*=\s*(\d+)\s*,\s*y\s*=\s*(\d+)/g;let m;while(m=re.exec(src)){const p=[+m[3],+m[4]],e=src.indexOf('\n',m.index),so=src.slice(m.index,e<0?src.length:e).match(/soul_pos\s*=\s*\{\s*x\s*=\s*(\d+)\s*,\s*y\s*=\s*(\d+)/);if(so)p.push(+so[1],+so[2]);pos[key(m[2])]=p}
   const toUrl=b=>b?new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.replace(/^data:[^;,]*/,'data:image/png'));r.onerror=no;r.readAsDataURL(b)}):'',url=await toUrl(img),deck=await toUrl(get('8BitDeck')),enh=await toUrl(get('Enhancers')),im=new Image();im.src=url;await im.decode();
