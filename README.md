@@ -2,7 +2,7 @@
 
 มอดภาษาไทยสำหรับ Balatro เวอร์ชัน Steam บน Mac พร้อมเว็บช่วยหาคู่คอมโบโจ๊กเกอร์
 
-- **ดาวน์โหลดมอด:** [Balatro-Thai-Mac.zip](https://github.com/Lock-Lee/balatro-thai-mac/raw/main/docs/Balatro-Thai-Mac.zip) ([ดูรุ่นทั้งหมด](https://github.com/Lock-Lee/balatro-thai-mac/releases))
+- **ดาวน์โหลดมอด:** [Balatro-Thai.dmg](https://lock-lee.github.io/balatro-thai-mac/Balatro-Thai.dmg)
 - **เว็บหาคู่คอมโบ:** https://lock-lee.github.io/balatro-thai-mac/
 
 ## มอดภาษาไทย
@@ -12,16 +12,27 @@
 - ชื่อโจ๊กเกอร์ ไพ่ทาโรต์ และบอสเป็นภาษาอังกฤษ เพื่อให้ค้นหาไกด์ได้
 - เพิ่มภาษาไทยเป็นอีกหนึ่งภาษา ภาษาอื่นในเกมยังใช้ได้ตามเดิม
 
-### ติดตั้ง
+### วิธีที่ 1: ไฟล์ DMG
 
-1. ปิดเกม แล้วโหลด `Balatro-Thai-Mac.zip` จาก[ลิงก์นี้](https://github.com/Lock-Lee/balatro-thai-mac/raw/main/docs/Balatro-Thai-Mac.zip) มาแตกไฟล์
-2. เปิด Terminal พิมพ์ `bash` เว้นวรรค ลาก `install.sh` มาวาง แล้วกด Return
-3. ดับเบิลคลิก **Balatro Thai** บนเดสก์ท็อป
-4. ในเกมกดปุ่มภาษามุมขวาล่าง แล้วเลือก **ไทย**
+1. โหลด [Balatro-Thai.dmg](https://lock-lee.github.io/balatro-thai-mac/Balatro-Thai.dmg) แล้วลาก **Balatro Thai** ใส่ Applications
+2. เปิด **Balatro Thai** แล้วกด "ติดตั้ง" แอปจะสำรองเซฟและติดตั้งมอดให้เอง
+3. ในเกมกดปุ่มภาษามุมขวาล่าง เลือก **ไทย** (ทำครั้งเดียว)
 
-ตัวติดตั้งจะสำรองเซฟไว้ใน Documents และดาวน์โหลด [Lovely Injector](https://github.com/ethangreen-dev/lovely-injector) v0.10.0 จาก GitHub โดยตรวจ checksum ก่อนใช้
+แอปนี้ไม่ได้ลงทะเบียนกับ Apple ถ้า Mac ไม่ยอมให้เปิด ไปที่ **System Settings > Privacy & Security** เลื่อนลงล่าง กด **Open Anyway** แล้วเปิดใหม่
 
-ต้องเปิดเกมจาก **Balatro Thai** เท่านั้นถึงจะมีภาษาไทย ถ้ากด Play ใน Steam จะได้เกมปกติ ถอนมอดได้ด้วย `uninstall.sh` (ไม่แตะเซฟ)
+### วิธีที่ 2: คำสั่งเดียว
+
+วางใน Terminal แล้วกด Return จะติดตั้งมอดและสร้างแอปให้ครบ ไม่ติดคำเตือนของ Mac
+
+```bash
+curl -fsSL https://lock-lee.github.io/balatro-thai-mac/setup.sh | bash
+```
+
+### เล่นครั้งต่อไป
+
+เปิด **Balatro Thai** จาก Applications, Launchpad หรือ Spotlight ได้เลย แอปจะเปิด Steam ให้ถ้ายังไม่ได้เปิด ถ้ากด Play ใน Steam จะได้เกมปกติที่ไม่มีภาษาไทย
+
+แอปดาวน์โหลด [Lovely Injector](https://github.com/ethangreen-dev/lovely-injector) v0.10.0 จาก GitHub และตรวจ checksum ก่อนใช้ เซฟเดิมสำรองไว้ที่ `~/Library/Application Support/Balatro Thai/save-backup` ถอนมอดได้ด้วย `mod/uninstall.sh` (ไม่แตะเซฟ)
 
 ## เว็บหาคู่คอมโบ
 
@@ -31,7 +42,7 @@
 
 ## ช่วยแก้คำแปล
 
-แก้ที่ `src/th_TH.lua` แล้วรัน `python3 tools/build.py` สคริปต์จะจัดตำแหน่งสระและวรรณยุกต์ให้ฟอนต์ของมอด
+แก้ที่ `src/th_TH.lua` แล้วรัน `bash tools/package.sh` สคริปต์จะจัดตำแหน่งสระและวรรณยุกต์ให้ฟอนต์ของมอด และสร้าง DMG กับ zip ใหม่ (ต้องมี Python, zip และ genisoimage)
 
 ## เครดิต
 
