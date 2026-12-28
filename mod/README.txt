@@ -1,23 +1,23 @@
-มอดภาษาไทยสำหรับ Balatro บน Mac (เวอร์ชัน Steam)
+Balatro Thai: ภาษาไทยสำหรับ Balatro บน Mac (เวอร์ชัน Steam)
 
-ติดตั้ง
-1. ปิดเกม Balatro
-2. เปิดแอป Terminal พิมพ์  bash  แล้วเว้นวรรค 1 ครั้ง
-3. ลากไฟล์ install.sh มาวางในหน้าต่าง Terminal แล้วกด Return
-4. ดับเบิลคลิก "Balatro Thai" บนเดสก์ท็อป
-5. ในเกมกดปุ่มภาษามุมขวาล่าง แล้วเลือก "ไทย"
+ติดตั้งจากไฟล์ .dmg
+1. ลาก Balatro Thai ไปใส่ Applications
+2. เปิด Balatro Thai จาก Applications แล้วกด "ติดตั้ง"
+3. ในเกมกดปุ่มภาษามุมขวาล่าง เลือก ไทย (ทำครั้งเดียว)
+
+ถ้า Mac ไม่ยอมให้เปิด
+แอปนี้ไม่ได้ลงทะเบียนกับ Apple จึงถูกกันไว้ครั้งแรก
+ไปที่ System Settings > Privacy & Security เลื่อนลงล่าง กด Open Anyway แล้วเปิดใหม่
 
 ควรรู้
-- ต้องเปิดเกมจาก "Balatro Thai" ถึงจะมีภาษาไทย ถ้ากด Play ใน Steam จะได้เกมเดิมแบบไม่มีมอด
-- ตัวติดตั้งสำรองเซฟไว้ในโฟลเดอร์ Documents ก่อนทุกครั้ง
-- ชื่อโจ๊กเกอร์ ไพ่ทาโรต์ และบอสเป็นภาษาอังกฤษ เพื่อให้ค้นหาไกด์ได้ คำอธิบายเป็นภาษาไทย
-- ข้อความที่ยังไม่มีคำแปลจะแสดงเป็นอังกฤษ
-- ถอนมอด: ทำแบบเดียวกับข้อ 2-3 แต่ใช้ uninstall.sh
+- เปิดเกมจาก Balatro Thai ทุกครั้ง ถ้ากด Play ใน Steam จะได้เกมปกติที่ไม่มีภาษาไทย
+- เซฟเดิมถูกสำรองไว้ที่ ~/Library/Application Support/Balatro Thai/save-backup
+- ชื่อโจ๊กเกอร์ ไพ่ทาโรต์ และบอสเป็นภาษาอังกฤษ เพื่อให้ค้นหาไกด์ได้
 
 เครดิต
-คำแปลต้นทาง: korewaChino (Cappy Ishihara), Aikoyori Hoshiane และผู้ช่วยพิสูจน์อักษร
-https://github.com/korewaChino/balatro-thai (สัญญาอนุญาต MIT ดู LICENSE-balatro-thai.txt)
-ต้นฉบับมอดไทย: ไม่เมาไม่แปล (maimaomaiplae)
-ฟอนต์: ดัดแปลงจาก Sarabun (Cadson Demak, สัญญาอนุญาต OFL ดู LICENSE-Sarabun-OFL.txt)
+คำแปลต้นทาง: korewaChino (Cappy Ishihara), Aikoyori Hoshiane และผู้ช่วยพิสูจน์อักษร (MIT)
+https://github.com/korewaChino/balatro-thai
+มอดไทยต้นฉบับ: ไม่เมาไม่แปล (maimaomaiplae)
+ฟอนต์: ดัดแปลงจาก Sarabun โดย Cadson Demak (SIL OFL 1.1)
 ตัวโหลดมอด: Lovely Injector โดย ethangreen-dev
-เวอร์ชันนี้แก้ให้ลงบน Mac ได้ ใส่ภาษาไทยเพิ่มโดยไม่กระทบภาษาอื่น เขียนคำอธิบายการ์ดใหม่ และเติมอังกฤษตรงที่ไม่มีคำแปล
+แฟนเกมทำ ไม่เกี่ยวข้องกับ LocalThunk หรือ Playstack ต้องมีเกมของแท้

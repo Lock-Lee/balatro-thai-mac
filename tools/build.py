@@ -14,9 +14,9 @@ def shape(s):
 
 
 if __name__ == '__main__':
-    # src/th_TH.lua is the file to edit; the game reads the shaped copy in mod/
+    # src/th_TH.lua is the file to edit; the game reads the shaped copy in app/
     import pathlib
     root = pathlib.Path(__file__).resolve().parent.parent
     text = (root / 'src/th_TH.lua').read_text(encoding='utf8')
-    (root / 'mod/files/localization/th_TH.lua').write_text(shape(text), encoding='utf8')
-    print('built mod/files/localization/th_TH.lua')
+    (root / 'app/files/localization/th_TH.lua').write_text(shape(text), encoding='utf8')
+    print('built app/files/localization/th_TH.lua')
