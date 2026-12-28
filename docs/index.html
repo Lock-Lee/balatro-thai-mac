@@ -67,7 +67,7 @@ button{cursor:pointer}button:hover{border-color:var(--gold)}button:disabled{opac
 <input id="fq" type="search" aria-label="ค้นหาโจ๊กเกอร์" placeholder="ค้นหาชื่อโจ๊กเกอร์ เช่น Baron" style="width:100%;margin-top:12px">
 <div class="chips" id="fl"></div>
 <div class="art-box" id="ab"><div class="row"><label class="go pickf" for="lf">เลือกไฟล์ Balatro.love เพื่อใส่รูปจริง</label><input type="file" id="lf"><span id="dh">หรือลากไฟล์มาวางตรงไหนของหน้านี้ก็ได้</span><button id="noart" hidden>เลิกใช้รูปจากเกม</button></div><p id="am" aria-live="polite"></p>
-<details><summary>ยังไม่มีไฟล์ Balatro.love</summary><p>บน Mac ไฟล์นี้อยู่ข้างในตัวเกม ก๊อปออกมาไว้ใน Downloads ด้วยคำสั่งนี้ใน Terminal รูปจะถูกอ่านในเบราว์เซอร์นี้เท่านั้น ไม่มีการส่งออกไปไหน</p>
+<details><summary>ยังไม่มีไฟล์ Balatro.love</summary><p>บน Mac ไฟล์นี้อยู่ข้างในตัวเกม ก๊อปออกมาไว้ใน Downloads ด้วยคำสั่งนี้ใน Terminal เลือกครั้งเดียว รูปจะถูกจำไว้ในเบราว์เซอร์นี้ ไม่มีการส่งออกไปไหน</p>
 <pre><code id="cmd">cp ~/Library/"Application Support"/Steam/steamapps/common/Balatro/Balatro.app/Contents/Resources/*.love ~/Downloads/</code></pre><button id="cpy">คัดลอกคำสั่ง</button></details></div>
 </div></div>
 <div class="band" id="res"><div class="in">
@@ -417,8 +417,8 @@ async function readGame(f){const J1='resources/textures/1x/Jokers.png',J2='resou
   const url=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.replace(/^data:[^;,]*/,'data:image/png'));r.onerror=no;r.readAsDataURL(img)}),im=new Image();im.src=url;await im.decode();
   return{url,pos,rows:Math.round(im.height/(im.width/10*95/71))}}
 async function useFile(f){if(!f)return;$('am').textContent='กำลังอ่านรูป...';
-  try{const a=await readGame(f),n=Object.values(ALL).filter(d=>a.pos[key(d.name)]).length;if(!n)throw Error('none');setArt(a);let kept=true;try{await db('readwrite',s=>s.put(a,'x'))}catch(x){kept=false}
-    $('am').textContent=`ใช้รูปจากเกมแล้ว ${n} จาก ${Object.keys(ALL).length} ใบ`+(kept?'':' (เบราว์เซอร์นี้ไม่ยอมจำไฟล์ ต้องเลือกใหม่ทุกครั้งที่เปิด)');show();draw()}
+  try{const a=await readGame(f),n=Object.values(ALL).filter(d=>a.pos[key(d.name)]).length;if(!n)throw Error('none');setArt(a);let kept=true;try{await navigator.storage?.persist?.()}catch(x){}try{await db('readwrite',s=>s.put(a,'x'))}catch(x){kept=false}
+    $('am').textContent=`ใช้รูปจากเกมแล้ว ${n} จาก ${Object.keys(ALL).length} ใบ`+(kept?' และจำไว้ในเบราว์เซอร์นี้แล้ว ครั้งหน้าไม่ต้องเลือกใหม่':' แต่เบราว์เซอร์นี้ไม่ยอมจำรูป ต้องเลือกใหม่ทุกครั้งที่เปิด');show();draw()}
   catch(x){$('am').textContent='อ่านไฟล์นี้ไม่ได้ ตรวจว่าเลือก Balatro.love และใช้เบราว์เซอร์รุ่นใหม่'}}
 $('lf').addEventListener('change',async e=>{await useFile(e.target.files[0]);e.target.value=''});
 addEventListener('dragover',e=>{if([...e.dataTransfer.types].includes('Files')){e.preventDefault();document.body.classList.add('drop')}});
