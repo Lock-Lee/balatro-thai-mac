@@ -16,7 +16,7 @@
 
 1. ปิดเกม แล้วโหลด `Balatro-Thai-Mac.zip` จาก[ลิงก์นี้](https://github.com/Lock-Lee/balatro-thai-mac/raw/main/docs/Balatro-Thai-Mac.zip) มาแตกไฟล์
 2. เปิด Terminal พิมพ์ `bash` เว้นวรรค ลาก `install.sh` มาวาง แล้วกด Return
-3. เปิด Steam ค้างไว้ แล้วดับเบิลคลิก **Balatro Thai** บนเดสก์ท็อป
+3. ดับเบิลคลิก **Balatro Thai** บนเดสก์ท็อป
 4. ในเกมกดปุ่มภาษามุมขวาล่าง แล้วเลือก **ไทย**
 
 ตัวติดตั้งจะสำรองเซฟไว้ใน Documents และดาวน์โหลด [Lovely Injector](https://github.com/ethangreen-dev/lovely-injector) v0.10.0 จาก GitHub โดยตรวจ checksum ก่อนใช้

@@ -46,15 +46,12 @@ cp "$HERE/files/localization/th_TH.lua" "$DATA/localization/"
 rm -f "$DATA/resources/fonts/ThemPixels9x16mix.ttf"
 cp "$HERE/files/resources/fonts/ThaiUI.ttf" "$DATA/resources/fonts/"
 
-echo "4/4 สร้างตัวเปิดเกมบนเดสก์ท็อป"
-LAUNCH="$HOME/Desktop/Balatro Thai.command"
-{
-  echo '#!/bin/bash'
-  printf 'cd %q || exit 1\n' "$GAME"
-  echo 'DYLD_INSERT_LIBRARIES=liblovely.dylib ./Balatro.app/Contents/MacOS/love'
-} > "$LAUNCH"
-chmod +x "$LAUNCH"
+echo "4/4 สร้างแอป Balatro Thai"
+mkdir -p "$HOME/Applications"
+bash "$HERE/make-app.sh" "$HOME/Applications" "$GAME"
+rm -f "$HOME/Desktop/Balatro Thai.command"
+ln -sfn "$HOME/Applications/Balatro Thai.app" "$HOME/Desktop/Balatro Thai"
 
 echo
-echo "เสร็จแล้ว เปิด Steam ค้างไว้ แล้วดับเบิลคลิก Balatro Thai บนเดสก์ท็อป"
+echo "เสร็จแล้ว ดับเบิลคลิก Balatro Thai บนเดสก์ท็อป หรือหาใน Applications ได้เลย"
 echo "ในเกมกดปุ่มภาษามุมขวาล่าง แล้วเลือก ไทย"
