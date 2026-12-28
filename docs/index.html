@@ -67,7 +67,7 @@ button{cursor:pointer}button:hover{border-color:var(--gold)}button:disabled{opac
 <input id="fq" type="search" aria-label="ค้นหาโจ๊กเกอร์" placeholder="ค้นหาชื่อโจ๊กเกอร์ เช่น Baron" style="width:100%;margin-top:12px">
 <div class="chips" id="fl"></div>
 <div class="art-box" id="ab"><div class="row"><label class="go pickf" for="lf">เลือกไฟล์ Balatro.love เพื่อใส่รูปจริง</label><input type="file" id="lf"><span id="dh">หรือลากไฟล์มาวางตรงไหนของหน้านี้ก็ได้</span><button id="noart" hidden>เลิกใช้รูปจากเกม</button></div><p id="am" aria-live="polite"></p>
-<details><summary>ยังไม่มีไฟล์ Balatro.love</summary><p>บน Mac ไฟล์นี้อยู่ข้างในตัวเกม ก๊อปออกมาไว้ใน Downloads ด้วยคำสั่งนี้ใน Terminal รูปจะถูกอ่านในเบราว์เซอร์นี้เท่านั้น ไม่มีการส่งออกไปไหน</p>
+<details><summary>ยังไม่มีไฟล์ Balatro.love</summary><p>บน Mac ไฟล์นี้อยู่ข้างในตัวเกม ก๊อปออกมาไว้ใน Downloads ด้วยคำสั่งนี้ใน Terminal หน้านี้อ่านรูปมาแสดงชั่วคราวเท่านั้น ไม่ส่งไฟล์ออกไปไหนและไม่เก็บไว้ ต้องเลือกใหม่ทุกครั้งที่เปิด</p>
 <pre><code id="cmd">cp ~/Library/"Application Support"/Steam/steamapps/common/Balatro/Balatro.app/Contents/Resources/*.love ~/Downloads/</code></pre><button id="cpy">คัดลอกคำสั่ง</button></details></div>
 </div></div>
 <div class="band" id="res"><div class="in">
@@ -410,21 +410,21 @@ async function unzip(f,want){const buf=async(a,b)=>new DataView(await f.slice(a,
   for(let i=0,p=0;i<n;i++){const m=d.getUint16(p+10,true),c=d.getUint32(p+20,true),nl=d.getUint16(p+28,true),x=d.getUint16(p+30,true),k=d.getUint16(p+32,true),lo=d.getUint32(p+42,true)+sh,name=T.decode(new Uint8Array(d.buffer,p+46,nl));p+=46+nl+x+k;
     if(!want.includes(name))continue;const l=await buf(lo,lo+30),s=lo+30+l.getUint16(26,true)+l.getUint16(28,true),b=f.slice(s,s+c);out[name]=m===0?b:await new Response(b.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob()}
   return out}
-const db=(mode,fn)=>new Promise((ok,no)=>{const q=indexedDB.open('combo-art',1);q.onupgradeneeded=()=>q.result.createObjectStore('a');q.onerror=()=>no(q.error);q.onsuccess=()=>{const t=q.result.transaction('a',mode),r=fn(t.objectStore('a'));t.oncomplete=()=>ok(r.result);t.onerror=()=>no(t.error)}});
+// game pictures live in memory only; clear what earlier versions saved
+try{indexedDB.deleteDatabase('combo-art')}catch(e){}
 function setArt(a){ART=a;if(a)document.documentElement.style.setProperty('--atlas',`url("${a.url}")`);$('noart').hidden=!a;document.querySelector('.pickf').hidden=$('dh').hidden=!!a}
 async function readGame(f){const J1='resources/textures/1x/Jokers.png',J2='resources/textures/2x/Jokers.png',z=await unzip(f,['game.lua',J1,J2]),img=z[J2]||z[J1];if(!img||!z['game.lua'])throw Error('files');
   const src=await z['game.lua'].text(),pos={},re=/j_\w+\s*=\s*\{[^\n]*?name\s*=\s*(["'])(.*?)\1[^\n]*?[^_]pos\s*=\s*\{\s*x\s*=\s*(\d+)\s*,\s*y\s*=\s*(\d+)/g;let m;while(m=re.exec(src))pos[key(m[2])]=[+m[3],+m[4]];
   const url=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.replace(/^data:[^;,]*/,'data:image/png'));r.onerror=no;r.readAsDataURL(img)}),im=new Image();im.src=url;await im.decode();
   return{url,pos,rows:Math.round(im.height/(im.width/10*95/71))}}
 async function useFile(f){if(!f)return;$('am').textContent='กำลังอ่านรูป...';
-  try{const a=await readGame(f),n=Object.values(ALL).filter(d=>a.pos[key(d.name)]).length;if(!n)throw Error('none');setArt(a);let kept=true;try{await db('readwrite',s=>s.put(a,'x'))}catch(x){kept=false}
-    $('am').textContent=`ใช้รูปจากเกมแล้ว ${n} จาก ${Object.keys(ALL).length} ใบ`+(kept?'':' (เบราว์เซอร์นี้ไม่ยอมจำไฟล์ ต้องเลือกใหม่ทุกครั้งที่เปิด)');show();draw()}
+  try{const a=await readGame(f),n=Object.values(ALL).filter(d=>a.pos[key(d.name)]).length;if(!n)throw Error('none');setArt(a);    $('am').textContent=`ใช้รูปจากเกมแล้ว ${n} จาก ${Object.keys(ALL).length} ใบ`+' รูปจะหายไปเมื่อปิดหรือรีเฟรชหน้านี้';show();draw()}
   catch(x){$('am').textContent='อ่านไฟล์นี้ไม่ได้ ตรวจว่าเลือก Balatro.love และใช้เบราว์เซอร์รุ่นใหม่'}}
 $('lf').addEventListener('change',async e=>{await useFile(e.target.files[0]);e.target.value=''});
 addEventListener('dragover',e=>{if([...e.dataTransfer.types].includes('Files')){e.preventDefault();document.body.classList.add('drop')}});
 addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('drop')});
 addEventListener('drop',e=>{document.body.classList.remove('drop');if(e.dataTransfer.files.length){e.preventDefault();useFile(e.dataTransfer.files[0])}});
-$('noart').addEventListener('click',async()=>{setArt(null);try{await db('readwrite',s=>s.delete('x'))}catch(x){}$('am').textContent='กลับมาใช้ไอคอนแล้ว';show();draw()});
+$('noart').addEventListener('click',()=>{setArt(null);document.documentElement.style.removeProperty('--atlas');$('am').textContent='กลับมาใช้ไอคอนแล้ว';show();draw()});
 $('cpy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('cmd').textContent);$('cpy').textContent='คัดลอกแล้ว'}catch(x){$('am').textContent='คัดลอกอัตโนมัติไม่ได้ ลากคลุมคำสั่งแล้วกด Cmd+C'}});
 let FJ='baron',FR=null;try{const x=localStorage.getItem('combo-pick');if(ALL[x])FJ=x}catch(e){}
 const POP=['baron','photo','blue','cav','fib','mime','tribe','duo','blood','glut','smiley','bull','holo','constel','vamp','hack','stencil','fourf','par','riff'];
@@ -447,7 +447,6 @@ function show(){try{localStorage.setItem('combo-pick',FJ)}catch(e){}chips();cons
   if(FR.easy||FR.max)$('rt').insertAdjacentHTML('beforeend','<p class="dim">แต้มคิดจากมือเลเวล 5 กับไพ่ธรรมดาที่ไม่มีพลังเสริม เงิน $25 ใบจางคือไพ่ที่ถือไว้ โจ๊กเกอร์ที่ค่าโตได้คิดจากค่ากลางๆ</p>')}
 $('fq').addEventListener('input',chips);
 show();draw();
-db('readonly',s=>s.get('x')).then(a=>{if(a&&a.url&&a.pos&&a.rows){setArt(a);show();draw()}}).catch(()=>{});
 }
 </script>
 
