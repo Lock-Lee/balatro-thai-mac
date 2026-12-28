@@ -60,6 +60,18 @@ button{cursor:pointer}button:hover{border-color:var(--gold)}button:disabled{opac
 @media(max-width:600px){.p{grid-template-columns:auto minmax(0,1fr)}.p button{grid-column:2;grid-row:auto;justify-self:start}.p .th{grid-row:1/4}}
 .rf{margin-top:12px}.rf button[aria-pressed=true]{background:var(--card);color:#1b2524;font-weight:600}.rf i,.rr::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:7px;background:var(--rc)}
 .rr{white-space:nowrap}.r1{--rc:#4aa8ff}.r2{--rc:#4fd08a}.r3{--rc:#ff5a4f}.r4{--rc:#c58bff}.chips button{border-bottom:4px solid var(--rc)}
+.pcd{position:relative;display:inline-flex;flex-direction:column;justify-content:space-between;flex:none;width:66px;aspect-ratio:71/95;border-radius:7px;background:var(--card);color:#1b2524;padding:5px 6px;text-align:left;font:700 21px/1 'Chakra Petch',sans-serif;overflow:hidden}
+.pcd small{font:600 12px/1.15 'IBM Plex Sans Thai',sans-serif}.pcd.H{color:#cf2d2d}.pcd.D{color:#c75a00}.pcd.C{color:#0d6b43}.pcd.sm{width:50px;font-size:17px;padding:4px}.pcd.sm small{font-size:10px}
+.pcd.e-glass{background:linear-gradient(135deg,#dff3ff,#9fd2ee)}.pcd.e-steel{background:linear-gradient(135deg,#dfe5e8,#93a2ab)}.pcd.e-gold{background:#ffd76a}.pcd.e-stone{background:#b3aea4;color:#1b2524}.pcd.e-bonus{background:#bfe0ff}.pcd.e-mult{background:#ffd0cb}.pcd.e-wild{background:linear-gradient(135deg,#ffd9d9,#ffe9c4,#d3f2d9,#d6e0ff)}.pcd.e-lucky{background:#d9f2c4}
+.pcd b.sl{position:absolute;right:5px;top:5px;width:15px;height:15px;border-radius:50%;border:2px solid #fff}.sl.red{background:#e0362c}.sl.blue{background:#2d86e0}.sl.gold{background:#e6a700}.sl.purple{background:#8a4bd0}
+.pcd.art{background-color:transparent!important;background-repeat:no-repeat!important;image-rendering:pixelated;padding:0;border-radius:4px}
+.pcd[data-ed]:not([data-ed=""])::after{content:"";position:absolute;inset:0;mix-blend-mode:multiply;opacity:.55}.pcd[data-ed=foil]::after{background:linear-gradient(120deg,#6fb4ff,#fff 45%,#4a8fe6)}.pcd[data-ed=holo]::after{background:repeating-linear-gradient(120deg,#ff9a9a 0 8px,#ffd0f0 8px 16px,#9ad0ff 16px 24px)}.pcd[data-ed=poly]::after{background:linear-gradient(120deg,#ff7a7a,#ffd45e,#7be08a,#6fb4ff,#c58bff)}
+.pcb{padding:0;border:0;background:none;min-height:0;border-radius:8px}.pcb.on{transform:translateY(-14px);box-shadow:0 0 0 3px var(--gold)}.pcb.sel{outline:3px solid var(--blue);outline-offset:4px}
+.mini .hold{opacity:1}.mini{gap:6px;align-items:flex-end}.mini .gap{background:none;color:var(--dim);font-weight:400;font-size:13px;padding:0 4px;align-self:center}.mini .pcd{background-color:var(--card)}
+.opt{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}.opt button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px;font-size:13px;width:84px}.opt button[aria-pressed=true]{border:2px solid var(--gold);background:#24655d}
+.pick button{padding:4px 0;display:flex;justify-content:center;align-items:center}.pick .pcd{width:min(100%,54px)}
+.kinds{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:0 32px;margin-bottom:26px}.k1{display:flex;gap:14px;padding:14px 0;border-top:1px solid #2b665f}.k1 .pcd{width:71px;height:95px;align-self:flex-start}.k1 b.kn{font-size:18px}.k1 p{margin:2px 0}
+.bst{border-top:1px solid #2b665f;margin-top:16px;padding-top:14px}
 </style>
 </head>
 <body>
@@ -77,6 +89,7 @@ button{cursor:pointer}button:hover{border-color:var(--gold)}button:disabled{opac
 <div class="hd"><span id="ri"></span><div><h2 class="jn" id="rn"></h2><p id="rd"></p></div></div>
 <div class="two" style="margin-top:22px"><section><h2>คู่ที่เข้ากันที่สุด</h2><div id="rp"></div></section><section><div id="rt"></div></section></div>
 </div></div>
+<div class="band" id="cards"><div class="in"><h2>ไพ่พิเศษทั้งหมด</h2><p>ไพ่ในมือเสริมได้ 3 อย่างพร้อมกัน คือไพ่เสริมพลัง 1 แบบ เอดิชัน 1 แบบ และตราประทับ 1 อัน</p><div id="kg"></div></div></div>
 <div class="band score" id="calc"><div class="in">
 <h2>เครื่องคำนวณแต้ม</h2>
 <p class="dim" id="lead"></p>
@@ -351,11 +364,12 @@ function draw(){
   $('pb').style.width=Math.min(100,s>1?Math.log10(s)/6*100:0)+'%';
   $('gap').textContent=!B?'เลือกไพ่ด้านล่างเพื่อเริ่ม':s>=1e6?'ถึงหลักล้านแล้ว':`ต้องแรงขึ้นอีก ${(1e6/s).toLocaleString('en',{maximumFractionDigits:1})} เท่าถึงจะครบล้าน`;
   $('ord').textContent=B?B.play.map(nm).join(' '):'-';
-  $('hand').innerHTML=S0.hand.map((x,i)=>`<button class="pc ${CL[x.s]}${B&&B.play.includes(x)?' on':''}${i===sel?' sel':''}" data-c="${i}" aria-label="แก้ไข ${nm(x)}"><span class="rank">${nm(x)}</span><small>${[x.e&&EN[x.e].split(' ')[0],x.ed&&ED[x.ed].split(' ')[0],x.seal&&'ตราแดง'].filter(Boolean).join('<br>')}</small></button>`).join('');
+  $('hand').innerHTML=S0.hand.map((x,i)=>`<button class="pcb${B&&B.play.includes(x)?' on':''}${i===sel?' sel':''}" data-c="${i}" aria-label="แก้ไข ${nm(x)} ${x.e?EN[x.e]:''} ${x.ed?ED[x.ed]:''} ${x.seal?SN[x.seal]:''}">${pcd(x)}</button>`).join('');
   const x=S0.hand[sel];$('ed').hidden=!x;
-  if(x)$('ed').innerHTML=`<div class="row"><b>${nm(x)}</b><label>เสริมพลัง <select id="e-e">${opt(EN,x.e)}</select></label><label>เอดิชัน <select id="e-ed">${opt(ED,x.ed)}</select></label><label><input type="checkbox" id="e-seal"${x.seal?' checked':''}> ตราแดง</label><button id="e-del">ลบใบนี้</button><button id="e-x">ปิด</button></div>`;
+  if(x){const O=(k,o,mkx)=>`<div class="opt">${Object.entries(o).map(([v,t])=>`<button data-x="${k},${v}" aria-pressed="${(x[k]||'')===v}">${pcd(mkx(v),1)}${t}</button>`).join('')}</div>`,b={r:x.r,s:x.s};
+    $('ed').innerHTML=`<div class="row"><b>แก้ไข ${nm(x)}</b><button id="e-del">ลบใบนี้</button><button id="e-x">ปิด</button></div><p>ไพ่เสริมพลัง</p>${O('e',EN,v=>({...b,e:v}))}<p>เอดิชัน</p>${O('ed',ED,v=>({...b,e:x.e,ed:v}))}<p>ตราประทับ</p>${O('seal',SN,v=>({...b,e:x.e,seal:v}))}`}
   $('suits').innerHTML='SHCD'.split('').map(k=>`<button class="s" data-s="${k}" aria-pressed="${k===su}" aria-label="ดอก ${SY[k]}">${SY[k]}</button>`).join('');
-  $('pick').innerHTML=[14,13,12,11,10,9,8,7,6,5,4,3,2].map(r=>`<button data-r="${r}"${S0.hand.length>9?' disabled':''} aria-label="เพิ่ม ${RN[r]||r}${SY[su]}">${RN[r]||r}${SY[su]}</button>`).join('');
+  $('pick').innerHTML=[14,13,12,11,10,9,8,7,6,5,4,3,2].map(r=>`<button data-r="${r}"${S0.hand.length>9?' disabled':''} aria-label="เพิ่ม ${RN[r]||r}${SY[su]}">${pcd({r,s:su},1)}</button>`).join('');
   $('undo').hidden=!undo;$('msg').textContent=note;$('slots').value=S0.g.slots;
   $('jk').innerHTML=S0.jk.map((j,i)=>{const d=J[j.id];return `<div class="j"><div class="nmj">${th(j.id)}<div><b>${d.name}</b><div class="dim">${d.desc}</div></div></div><div class="mv row"><button data-m="${i},-1"${i?'':' disabled'} aria-label="เลื่อน ${d.name} ไปซ้าย">←</button><button data-m="${i},1"${i<S0.jk.length-1?'':' disabled'} aria-label="เลื่อน ${d.name} ไปขวา">→</button></div><div class="row"><select data-e="${i}" aria-label="เอดิชันของ ${d.name}">${opt({...ED,'':'ไม่มีเอดิชัน'},j.ed)}</select>${d.v!=null?`<label>ค่าตอนนี้ ${d.k==='x'?'X':'+'}<input type="number" step="any" data-v="${i}" id="v${i}" value="${esc(j.v)}"></label>`:''}${d.rt?`<select data-rt="${i}" aria-label="แต้มไพ่">${opt(RKS,j.rt)}</select>`:''}${d.st?`<select data-st="${i}" aria-label="ดอก">${opt(SY,j.st)}</select>`:''}<button data-d="${i}">ลบ</button></div></div>`}).join('')||'<p class="dim">ยังไม่มีโจ๊กเกอร์ เลือกจากรายการด้านล่าง</p>';
   $('st').innerHTML=[['money','เงิน $',0,9999],['disc','ทิ้งที่เหลือ',0,20],['deck','ไพ่ในสำรับ',0,200]].map(([k,t,a,b])=>`<label>${t} <input type="number" id="g-${k}" min="${a}" max="${b}" value="${S0.g[k]}"></label>`).join('')+`<label><input type="checkbox" id="g-last"${S0.g.last?' checked':''}> มือสุดท้ายของรอบ</label>`;
@@ -375,8 +389,9 @@ function advice(){const id=++tick;if(!B){$('adv').innerHTML='';$('advn').textCon
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.rf){RF=+d.rf;chips();$('fl').scrollTop=0;$('rf').querySelector('[aria-pressed=true]').focus()}
   else if(d.f){FJ=d.f;if(b.closest('#res')&&RF&&ALL[FJ].rar!==RF)RF=0;$('fq').value='';show();if(b.closest('#res'))$('res').scrollIntoView({block:'start'})}
-  else if(d.t){const t=FR[d.t];change(()=>{S0={hand:t.h.map(x=>({...x})),jk:clone(t.jk),g:{lv:{...LV},money:25,disc:t.disc,last:true,deck:40,slots:5}}});sel=-1;$('calc').scrollIntoView({block:'start'})}
+  else if(d.t||d.tu){const t=d.t?FR[d.t]:FR[d.tu].up;change(()=>{S0={hand:t.h.map(x=>({...x})),jk:clone(t.jk),g:{lv:{...LV},money:25,disc:t.disc,last:true,deck:40,slots:5}}});sel=-1;$('calc').scrollIntoView({block:'start'})}
   else if(d.c!=null){sel=sel===+d.c?-1:+d.c;draw()}
+  else if(d.x!=null){const[k,v]=d.x.split(',');change(()=>S0.hand[sel][k]=v)}
   else if(d.s){su=d.s;draw()}
   else if(d.r)change(()=>S0.hand.push({r:+d.r,s:su,e:'',ed:'',seal:''}));
   else if(d.m){const[i,k]=d.m.split(',').map(Number);change(()=>S0.jk.splice(i+k,0,S0.jk.splice(i,1)[0]))}
@@ -391,8 +406,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(b.id==='e-x'){sel=-1;draw()}
 });
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset,x=S0.hand[sel];
-  if(t.id==='e-e')change(()=>x.e=t.value);else if(t.id==='e-ed')change(()=>x.ed=t.value);else if(t.id==='e-seal')change(()=>x.seal=t.checked?'red':'');
-  else if(d.e!=null)change(()=>S0.jk[d.e].ed=t.value);else if(d.v!=null)change(()=>S0.jk[d.v].v=num(t.value,0,1e6));
+  if(d.e!=null)change(()=>S0.jk[d.e].ed=t.value);else if(d.v!=null)change(()=>S0.jk[d.v].v=num(t.value,0,1e6));
   else if(d.st!=null)change(()=>S0.jk[d.st].st=t.value);else if(d.rt!=null)change(()=>S0.jk[d.rt].rt=+t.value);
   else if(t.id==='slots')change(()=>S0.g.slots=Math.round(num(t.value,Math.max(1,S0.jk.length),12)));
   else if(t.id==='g-last')change(()=>S0.g.last=t.checked);else if(t.id.startsWith('g-'))change(()=>S0.g[t.id.slice(2)]=Math.round(num(t.value,0,9999)));
@@ -408,6 +422,11 @@ function th(id,big){const d=ALL[id],a=ART&&ART.pos[key(d.name)];
   if(a)return`<span class="th art${big?' big1':''}" style="background-position:${a[0]/9*100}% ${a[1]/(ART.rows-1)*100}%" aria-hidden="true"></span>`;
   const v=(d.desc.match(/[X+]\d+(\.\d+)?|\$\d+/)||[''])[0],s=(d.desc.match(/[♠♥♣♦]/)||d.desc.match(/(?:^|\s)([AKQJ])(?=\s)/)||[])[0],w=d.id==='blue'||d.id==='brain'?'⧉':d.k==='t'?'↻':d.k==='r'?'✦':/ทาโรต์/.test(d.desc)?'☾':/ดาวเคราะห์/.test(d.desc)?'●':/หน้าคน/.test(d.desc)?'♛':/\$|เงิน/.test(d.desc)?'$':/เรียง/.test(d.desc)?'⋰':'◆';
   return`<span class="th k${d.k}${big?' big1':''}" aria-hidden="true"><i>${(s||w).trim()}</i>${v}</span>`}
+const EP={'':[1,0],bonus:[1,1],mult:[2,1],wild:[3,1],lucky:[4,1],glass:[5,1],steel:[6,1],stone:[5,0],gold:[6,0]},SPOS={gold:[2,0],purple:[4,4],red:[5,4],blue:[6,4]},SROW={H:0,C:1,D:2,S:3},SN={'':'ไม่มี',red:'ตราแดง',gold:'ตราทอง',blue:'ตราฟ้า',purple:'ตราม่วง'};
+function pcd(x,sm,cls=''){const e=x.e||'',at=(p,c,w)=>`${p[0]/(c-1)*100}% ${p[1]/(w-1)*100}%`;
+  if(ART&&ART.deck){const L=[];if(x.seal)L.push(['--enh',at(SPOS[x.seal],7,5),'700% 500%']);if(e!=='stone'&&x.r)L.push(['--deck',at([x.r-2,SROW[x.s]],13,4),'1300% 400%']);L.push(['--enh',at(EP[e],7,5),'700% 500%']);
+    return`<span class="pcd art ${sm?'sm':''} ${cls}" data-ed="${x.ed||''}" style="background-image:${L.map(l=>`var(${l[0]})`).join()};background-position:${L.map(l=>l[1]).join()};background-size:${L.map(l=>l[2]).join()}"></span>`}
+  return`<span class="pcd ${x.r?x.s:''} ${e?'e-'+e:''} ${sm?'sm':''} ${cls}" data-ed="${x.ed||''}">${x.r&&e!=='stone'?(RN[x.r]||x.r)+SY[x.s]:''}<small>${e?EN[e].split(' ')[0]:''}${x.ed?'<br>'+ED[x.ed].split(' ')[0]:''}</small>${x.seal?`<b class="sl ${x.seal}"></b>`:''}</span>`}
 async function unzip(f,want){const buf=async(a,b)=>new DataView(await f.slice(a,b).arrayBuffer()),t0=Math.max(0,f.size-66000),tail=await buf(t0,f.size);let e=-1;
   for(let i=tail.byteLength-22;i>=0;i--)if(tail.getUint32(i,true)===0x06054b50){e=i;break}
   if(e<0)throw Error('zip');const n=tail.getUint16(e+10,true),sz=tail.getUint32(e+12,true),of=t0+e-sz,sh=of-tail.getUint32(e+16,true),d=await buf(of,of+sz),T=new TextDecoder(),out={};
@@ -415,14 +434,14 @@ async function unzip(f,want){const buf=async(a,b)=>new DataView(await f.slice(a,
     if(!want.includes(name))continue;const l=await buf(lo,lo+30),s=lo+30+l.getUint16(26,true)+l.getUint16(28,true),b=f.slice(s,s+c);out[name]=m===0?b:await new Response(b.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob()}
   return out}
 const db=(mode,fn)=>new Promise((ok,no)=>{const q=indexedDB.open('combo-art',1);q.onupgradeneeded=()=>q.result.createObjectStore('a');q.onerror=()=>no(q.error);q.onsuccess=()=>{const t=q.result.transaction('a',mode),r=fn(t.objectStore('a'));t.oncomplete=()=>ok(r.result);t.onerror=()=>no(t.error)}});
-function setArt(a){ART=a;if(a)document.documentElement.style.setProperty('--atlas',`url("${a.url}")`);$('noart').hidden=!a;document.querySelector('.pickf').hidden=$('dh').hidden=!!a}
-async function readGame(f){const J1='resources/textures/1x/Jokers.png',J2='resources/textures/2x/Jokers.png',z=await unzip(f,['game.lua',J1,J2]),img=z[J2]||z[J1];if(!img||!z['game.lua'])throw Error('files');
+function setArt(a){ART=a;if(a)for(const[k,u]of[['--atlas',a.url],['--deck',a.deck],['--enh',a.enh]])if(u)document.documentElement.style.setProperty(k,`url("${u}")`);$('noart').hidden=!a;document.querySelector('.pickf').hidden=$('dh').hidden=!!(a&&a.deck);if(a&&!a.deck)$('am').textContent='มีรูปไพ่ในมือเพิ่มแล้ว เลือกไฟล์ Balatro.love อีกครั้งเพื่อใส่รูปไพ่'}
+async function readGame(f){const T='resources/textures/',nm2=n=>[T+'2x/'+n+'.png',T+'1x/'+n+'.png'],z=await unzip(f,['game.lua',...nm2('Jokers'),...nm2('8BitDeck'),...nm2('Enhancers')]),get=n=>z[nm2(n)[0]]||z[nm2(n)[1]],img=get('Jokers');if(!img||!z['game.lua'])throw Error('files');
   const src=await z['game.lua'].text(),pos={},re=/j_\w+\s*=\s*\{[^\n]*?name\s*=\s*(["'])(.*?)\1[^\n]*?[^_]pos\s*=\s*\{\s*x\s*=\s*(\d+)\s*,\s*y\s*=\s*(\d+)/g;let m;while(m=re.exec(src))pos[key(m[2])]=[+m[3],+m[4]];
-  const url=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.replace(/^data:[^;,]*/,'data:image/png'));r.onerror=no;r.readAsDataURL(img)}),im=new Image();im.src=url;await im.decode();
-  return{url,pos,rows:Math.round(im.height/(im.width/10*95/71))}}
+  const toUrl=b=>b?new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.replace(/^data:[^;,]*/,'data:image/png'));r.onerror=no;r.readAsDataURL(b)}):'',url=await toUrl(img),deck=await toUrl(get('8BitDeck')),enh=await toUrl(get('Enhancers')),im=new Image();im.src=url;await im.decode();
+  return{url,pos,deck:enh&&deck,enh,rows:Math.round(im.height/(im.width/10*95/71))}}
 async function useFile(f){if(!f)return;$('am').textContent='กำลังอ่านรูป...';
   try{const a=await readGame(f),n=Object.values(ALL).filter(d=>a.pos[key(d.name)]).length;if(!n)throw Error('none');setArt(a);let kept=true;try{await navigator.storage?.persist?.()}catch(x){}try{await db('readwrite',s=>s.put(a,'x'))}catch(x){kept=false}
-    $('am').textContent=`ใช้รูปจากเกมแล้ว ${n} จาก ${Object.keys(ALL).length} ใบ`+(kept?' และจำไว้ในเบราว์เซอร์นี้แล้ว ครั้งหน้าไม่ต้องเลือกใหม่':' แต่เบราว์เซอร์นี้ไม่ยอมจำรูป ต้องเลือกใหม่ทุกครั้งที่เปิด');show();draw()}
+    $('am').textContent=`ใช้รูปจากเกมแล้ว โจ๊กเกอร์ ${n} จาก ${Object.keys(ALL).length} ใบ${a.deck?' พร้อมไพ่ 52 ใบ ไพ่เสริมพลัง และตราประทับ':''}`+(kept?' และจำไว้ในเบราว์เซอร์นี้แล้ว ครั้งหน้าไม่ต้องเลือกใหม่':' แต่เบราว์เซอร์นี้ไม่ยอมจำรูป ต้องเลือกใหม่ทุกครั้งที่เปิด');show();draw()}
   catch(x){$('am').textContent='อ่านไฟล์นี้ไม่ได้ ตรวจว่าเลือก Balatro.love และใช้เบราว์เซอร์รุ่นใหม่'}}
 $('lf').addEventListener('change',async e=>{await useFile(e.target.files[0]);e.target.value=''});
 addEventListener('dragover',e=>{if([...e.dataTransfer.types].includes('Files')){e.preventDefault();document.body.classList.add('drop')}});
@@ -436,11 +455,20 @@ const POP=['baron','photo','blue','cav','fib','mime','tribe','duo','blood','glut
 function chips(){$('rf').innerHTML=[0,1,2,3,4].map(n=>`<button data-rf="${n}" class="r${n}" aria-pressed="${n===RF}">${n?'<i></i>'+RA[n]+' ('+RT[n]+')':RT[0]} ${Object.values(ALL).filter(d=>!n||d.rar===n).length}</button>`).join('');
   const q=$('fq').value.trim().toLowerCase(),L=q?Object.values(ALL).filter(d=>(d.name+' '+d.desc).toLowerCase().includes(q)).sort((a,b)=>b.name.toLowerCase().includes(q)-a.name.toLowerCase().includes(q)):[...POP.map(i=>ALL[i]),...Object.values(ALL).filter(d=>!POP.includes(d.id)).sort((a,b)=>a.name.localeCompare(b.name))];
   $('fl').innerHTML=L.filter(d=>!RF||d.rar===RF).map(d=>`<button class="r${d.rar}" title="${RA[d.rar]}" data-f="${d.id}" aria-pressed="${d.id===FJ}">${th(d.id)}${d.name}</button>`).join('')||`<p>${RF?'ไม่พบในระดับ '+RA[RF]+' ลองกด "ทั้งหมด"':'ไม่พบโจ๊กเกอร์ชื่อนี้ ลองพิมพ์ชื่ออังกฤษ'}</p>`}
+const KN={bonus:'ไพ่ชิป (Bonus)',mult:'ไพ่ตัวคูณ (Mult)',wild:'ไพ่ไวลด์ (Wild)',glass:'ไพ่แก้ว (Glass)',steel:'ไพ่เหล็ก (Steel)',stone:'ไพ่หิน (Stone)',gold:'ไพ่ทอง (Gold)',lucky:'ไพ่นำโชค (Lucky)'};
+const KG=[['ไพ่เสริมพลัง','e',[['glass','ลงแล้วทำแต้ม X2 Mult มีโอกาส 1 ใน 4 ที่จะแตกหาย','Justice',['chad','seltzer','glassj']],['steel','ถือไว้ในมือได้ X1.5 Mult ไม่ต้องลง','The Chariot',['mime','baron','steelj']],['mult','ลงแล้วทำแต้ม +4 Mult','The Empress',['hack','chad']],['bonus','ลงแล้วทำแต้ม +30 Chips','The Hierophant',['hack','chad']],['wild','นับเป็นได้ทุกดอก ทำฟลัชง่ายขึ้น','The Lovers',['tribe','pot','double']],['lucky','โอกาส 1 ใน 5 ได้ +20 Mult และ 1 ใน 15 ได้ $20','The Magician',['oops','lucky']],['gold','ถือไว้จนจบรอบได้ $3','The Devil',['ticket','midas']],['stone','+50 Chips ไม่มีแต้มและดอก แต่ทำแต้มเสมอ','The Tower',['stonej','marble']]]],
+ ['ตราประทับ','seal',[['red','ไพ่ใบนี้ทำงานซ้ำอีก 1 ครั้ง ทั้งตอนลงและตอนถือ','Deja Vu',['baron','photo']],['blue','ถือไว้จนจบรอบ ได้การ์ดดาวเคราะห์ของมือสุดท้ายที่ลง','Trance',['constel','sat']],['purple','ทิ้งใบนี้แล้วได้ไพ่ทาโรต์','Medium',['fortune']],['gold','ลงแล้วทำแต้มได้ $3','Talisman',['chad','seltzer']]]],
+ ['เอดิชัน','ed',[['poly','ลงแล้วทำแต้ม X1.5 Mult','Aura (สุ่ม)',['chad','seltzer']],['holo','ลงแล้วทำแต้ม +10 Mult','Aura (สุ่ม)',['chad','hack']],['foil','ลงแล้วทำแต้ม +50 Chips','Aura (สุ่ม)',['chad','hack']]]]];
+const KT={red:'ตราแดง (Red Seal)',blue:'ตราฟ้า (Blue Seal)',purple:'ตราม่วง (Purple Seal)',gold:'ตราทอง (Gold Seal)',poly:'โพลีโครม (Polychrome)',holo:'โฮโลแกรม (Holographic)',foil:'ฟอยล์ (Foil)'};
+function guide(){$('kg').innerHTML=KG.map(([t,k,L])=>`<h2 style="font-size:20px">${t}</h2><div class="kinds">${L.map(([v,d,how,js])=>`<div class="k1">${pcd({r:13,s:'H',[k]:v})}<div><b class="kn">${k==='e'?KN[v]:KT[v]}</b><p>${d}</p><p class="dim">ได้จาก ${how}</p><p class="dim">เข้ากับ ${js.map(j=>ALL[j].name).join(', ')}</p></div></div>`).join('')}</div>`).join('')}
 const COND={acro:'ต้องเป็นมือสุดท้ายของรอบ',dusk:'ต้องเป็นมือสุดท้ายของรอบ',sharp:'ต้องเคยลงมือนี้ในรอบเดียวกัน',driver:'ต้องมีไพ่เสริมพลัง 16 ใบ',mystic:'ต้องเหลือทิ้งไพ่ 0 ครั้ง'};
-const mini=(H,p)=>`<div class="mini">${p.map(x=>`<span class="${CL[x.s]}">${nm(x)}</span>`).join('')}${H.filter(x=>!p.includes(x)).map(x=>`<span class="hold ${CL[x.s]}">${nm(x)}</span>`).join('')}</div>`;
+const mini=(H,p)=>`<div class="mini"><span class="gap">ลง</span>${p.map(x=>pcd(x,1)).join('')}</div>${H.length>p.length?`<div class="mini"><span class="gap">ถือไว้</span>${H.filter(x=>!p.includes(x)).map(x=>pcd(x,1,'hold')).join('')}</div>`:''}`;
+// the same hand once every card has been improved
+function boost(t){const g={...G(),disc:t.disc};let top=null;for(const e of['glass','mult','bonus','lucky'])for(const k of['steel','']){const P=t.b.play.map(x=>({...x,e,seal:'red'})),K=t.h.filter(x=>!t.b.play.includes(x)).map(x=>({...x,e:k,seal:k?'red':''})),H=[...P,...K],s=score(P,H,t.jk,g);if(!top||s.s>top.b.s)top={b:s,h:H,e,k,jk:t.jk,disc:t.disc}}return top}
 function team(t,k,head,sub){if(!t)return'';const c=t.jk.filter(j=>COND[j.id]).map(j=>`${J[j.id].name}: ${COND[j.id]}`),mx=t.h.filter(x=>x.r===t.h[t.h.length-1].r);if(mx.length>4)c.unshift(`ต้องเพิ่ม ${RN[mx[0].r]} ในสำรับให้เกิน 4 ใบก่อน ถือ ${RN[mx[0].r]} น้อยกว่านี้แต้มจะลดลง`);
-  return `<div class="t"><h2>${head}</h2><p class="dim">${sub}</p><div class="num">${fmt(t.b.s)}</div><div>ลง <b>${HB[t.b.t][1]}</b> (${HB[t.b.t][2]})</div>${mini(t.h,t.b.play)}<ol class="crew">${t.jk.map(j=>`<li${j.id===FJ?' class="me"':''}>${th(j.id)}${J[j.id].name}</li>`).join('')}</ol>${c.length?`<p class="dim">${c.join('<br>')}</p>`:''}<button class="go" data-t="${k}">เปิดในเครื่องคำนวณ</button></div>`}
-function show(){try{localStorage.setItem('combo-pick',FJ)}catch(e){}chips();const d=ALL[FJ];$('ri').innerHTML=th(FJ,1);$('rn').textContent=d.name;$('rd').innerHTML=`${rar(d.rar)} (${RT[d.rar]})<br>${d.desc}`;
+  return `<div class="t"><h2>${head}</h2><p class="dim">${sub}</p><div class="num">${fmt(t.b.s)}</div><div>ลง <b>${HB[t.b.t][1]}</b> (${HB[t.b.t][2]})</div>${mini(t.h,t.b.play)}<ol class="crew">${t.jk.map(j=>`<li${j.id===FJ?' class="me"':''}>${th(j.id)}${J[j.id].name}</li>`).join('')}</ol>${c.length?`<p class="dim">${c.join('<br>')}</p>`:''}<button class="go" data-t="${k}">เปิดในเครื่องคำนวณ</button>${bh(t,k)}</div>`}
+function bh(t,k){const u=t.up=boost(t);return`<div class="bst"><b>ถ้าเสริมไพ่ครบทุกใบ</b><div class="num">${fmt(u.b.s)}</div>${mini(u.h,u.b.play)}<p>ใบที่ลง: <b>${KN[u.e]}</b> + ตราแดง${u.k&&u.h.length>u.b.play.length?`<br>ใบที่ถือไว้: <b>${KN[u.k]}</b> + ตราแดง`:''}</p><button data-tu="${k}">เปิดในเครื่องคำนวณ</button></div>`}
+function show(){guide();try{localStorage.setItem('combo-pick',FJ)}catch(e){}chips();const d=ALL[FJ];$('ri').innerHTML=th(FJ,1);$('rn').textContent=d.name;$('rd').innerHTML=`${rar(d.rar)} (${RT[d.rar]})<br>${d.desc}`;
   FR=find(FJ);if(FR.max&&FR.easy&&FR.max.b.s<=FR.easy.b.s)FR.max=null;const seen=new Set(),L=[];
   for(const l of FR.link)if(!l.bad&&!seen.has(l.id)){seen.add(l.id);L.push({id:l.id,t:l.t})}
   const P=[];for(const p of FR.pr||[])if(!seen.has(p.id)&&p.id!=='blue'){seen.add(p.id);P.push({id:p.id,t:why(FJ,p.id),x:p.x,s:p.s})}
@@ -450,7 +478,7 @@ function show(){try{localStorage.setItem('combo-pick',FJ)}catch(e){}chips();cons
   $('rp').innerHTML=M.map(m=>`<div class="p">${th(m.id)}<div><b>${ALL[m.id].name}</b> <span class="dim">${rar(ALL[m.id].rar)}</span></div><p>${m.t}${m.x?`<br><span class="dim">แรงขึ้น ${m.x.toFixed(1)} เท่า เมื่อลง ${SC[m.s].n}</span>`:''}</p><button data-f="${m.id}" aria-label="ดูคู่ของ ${ALL[m.id].name}">ดูคู่ของใบนี้</button></div>`).join('')+FR.link.filter(l=>l.bad).map(l=>`<div class="p no">${th(l.id)}<div><b>${ALL[l.id].name}</b> <span class="dim">ควรเลี่ยง</span></div><p>${l.t}</p></div>`).join('');
   const same=FR.easy&&FR.max&&FR.easy.t.slice().sort().join()===FR.max.t.slice().sort().join();
   $('rt').innerHTML=(team(FR.easy,'easy','ทีมที่หาง่าย','ใช้แค่ระดับ Common และ Uncommon')+(same||!FR.max?'':team(FR.max,'max','ทีมที่แรงสุด','รวมระดับ Rare')))||`<div class="t"><h2>${U[FJ]?'ใบนี้ไม่เพิ่มแต้มโดยตรง':'ใบนี้เหมาะตอนมีโจ๊กเกอร์น้อย'}</h2><p>${U[FJ]?'ใช้เป็นตัวเสริมเรื่องเงิน การ์ด หรือสำรับ วางคู่กับใบทางซ้าย แล้วเก็บช่องที่เหลือไว้ให้ตัวทำแต้ม':'ยิ่งช่องว่างเยอะยิ่งคูณแรง ใช้คู่กับตัวแรงๆ 1 ถึง 2 ใบ แล้วค่อยเปลี่ยนออกเมื่อช่องเริ่มเต็ม'}</p></div>`;
-  if(FR.easy||FR.max)$('rt').insertAdjacentHTML('beforeend','<p class="dim">แต้มคิดจากมือเลเวล 5 กับไพ่ธรรมดาที่ไม่มีพลังเสริม เงิน $25 ใบจางคือไพ่ที่ถือไว้ โจ๊กเกอร์ที่ค่าโตได้คิดจากค่ากลางๆ</p>')}
+  if(FR.easy||FR.max)$('rt').insertAdjacentHTML('beforeend','<p class="dim">แต้มบนคิดจากมือเลเวล 5 กับไพ่ธรรมดา เงิน $25 โจ๊กเกอร์ที่ค่าโตได้คิดจากค่ากลางๆ</p>')}
 $('fq').addEventListener('input',chips);
 show();draw();
 db('readonly',s=>s.get('x')).then(a=>{if(a&&a.url&&a.pos&&a.rows){setArt(a);show();draw()}}).catch(()=>{});
